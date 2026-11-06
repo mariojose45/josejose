@@ -318,4 +318,375 @@ class Sale
             throw $e;
         }
     }
+
+
+    public function listarVentaxlote(?int $idsector = null, ?int $idruta = null): array
+    {
+
+        $sql = "SELECT
+                v.idventa,
+                v.tipo_comprobante,
+                v.serie_comprobante,
+                v.num_comprobante,
+                v.total_venta,
+                v.total_abono,
+                v.saldo_venta,
+                v.condicion,
+                v.estado,
+                v.idcliente,
+                v.numero_pagos,
+                p.nombre AS nombre_cliente,
+                p.telefono AS telefono_cliente,
+                v.numero_boleta,
+                DATE(v.fechapago) AS fechapago,
+                v.estadopago,
+                DATE(v.fecha_hora) AS fecha,
+                v.tipo_banco,
+                v.recibo_caja_numero,
+                v.numero_ecoFactura,
+                u.nombre AS nomusuario,
+                s.nombre AS nomSucursal,
+                r.nombre AS nombRuta,
+                sec.nombre AS nomSector
+            FROM venta v
+            INNER JOIN persona p ON v.idcliente = p.idpersona
+            INNER JOIN usuario u ON u.idusuario = v.idusuario
+            INNER JOIN sucursal s ON s.idsucursal = v.idsucursal
+            LEFT JOIN ruta_visita r ON r.idruta = p.idruta
+            LEFT JOIN sector sec ON sec.idsector = p.idsector
+            WHERE v.estado <> 'Anulado'
+              AND v.forma_pago = 'Credito'
+              AND v.estadopago <> 'Pago Aplicado'";
+
+        $params = [];
+
+        if ($idsector !== null) {
+            $sql .= " AND p.idsector = :idsector";
+            $params[':idsector'] = $idsector;
+        }
+
+        if ($idruta !== null) {
+            $sql .= " AND p.idruta = :idruta";
+            $params[':idruta'] = $idruta;
+        }
+
+        $sql .= " ORDER BY v.idventa DESC";
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+
+
+    public function guardaryeditarxlote(array $abonos, int $idusuario, int $idsucursal): array
+    {
+        date_default_timezone_set('America/Guatemala');
+        $fechaHora = date('Y-m-d H:i:s');
+
+        $sqlInsert = "INSERT INTO cta_cobrar (
+                idventa,
+                idcliente,
+                total_venta,
+                total_abono,
+                saldo_venta,
+                tipo_pago,
+                fechapago,
+                tipo_banco,
+                numero_boleta,
+                recibo_caja_numero,
+                descripcion,
+                idusuario,
+                condicion,
+                idsucursal,
+                fecha_creacion
+            ) VALUES (
+                :idventa,
+                :idcliente,
+                :total_venta,
+                :total_abono,
+                :saldo_venta,
+                :tipo_pago,
+                :fechapago,
+                :tipo_banco,
+                :numero_boleta,
+                :recibo_caja_numero,
+                :descripcion,
+                :idusuario,
+                1,
+                :idsucursal,
+                :fecha_creacion
+            )";
+
+        $sqlVenta = "SELECT idcliente, total_venta, saldo_venta
+                 FROM venta
+                 WHERE idventa = :idventa
+                   AND estado <> 'Anulado'
+                   AND forma_pago = 'Credito'
+                 FOR UPDATE";
+
+        $sqlUpdate = "UPDATE venta SET
+                    total_abono = COALESCE(total_abono, 0) + :total_abono,
+                    saldo_venta = :saldo_venta,
+                    cta_cobrar_descripcion = :descripcion,
+                    estadopago = :estadopago
+                  WHERE idventa = :idventa";
+
+        $totalRegistrados = 0;
+        $comprobantes = [];
+
+        try {
+
+            $this->db->beginTransaction();
+
+            $stmtInsert = $this->db->prepare($sqlInsert);
+            $stmtVenta = $this->db->prepare($sqlVenta);
+            $stmtUpdate = $this->db->prepare($sqlUpdate);
+
+            $ventasProcesadas = [];
+
+            foreach ($abonos as $abono) {
+
+                $idventa = (int)$abono['idventa'];
+                $idcliente = (int)$abono['idcliente'];
+
+                if (isset($ventasProcesadas[$idventa])) {
+                    throw new \Exception(
+                        "Venta duplicada en el lote: " . $idventa
+                    );
+                }
+
+                $ventasProcesadas[$idventa] = true;
+
+                $montoAbono = round(
+                    (float)$abono['total_abono'],
+                    2
+                );
+
+                if ($montoAbono <= 0) {
+                    throw new \Exception(
+                        "El abono debe ser mayor que cero"
+                    );
+                }
+
+                $stmtVenta->execute([
+                    ':idventa' => $idventa
+                ]);
+
+                $venta = $stmtVenta->fetch(\PDO::FETCH_ASSOC);
+
+                $stmtVenta->closeCursor();
+
+                if (!$venta) {
+                    throw new \Exception(
+                        "Venta no encontrada o no válida: " . $idventa
+                    );
+                }
+
+                if ((int)$venta['idcliente'] !== $idcliente) {
+                    throw new \Exception(
+                        "El cliente no corresponde a la venta: " . $idventa
+                    );
+                }
+
+                $saldoAnterior = round(
+                    (float)$venta['saldo_venta'],
+                    2
+                );
+
+                if ($montoAbono > $saldoAnterior) {
+                    throw new \Exception(
+                        "El abono supera el saldo de la venta: " . $idventa
+                    );
+                }
+
+                $nuevoSaldo = round(
+                    $saldoAnterior - $montoAbono,
+                    2
+                );
+
+                $estadopago = $nuevoSaldo == 0
+                    ? 'Pago Aplicado'
+                    : 'Pendiente Pago';
+
+                $stmtInsert->execute([
+                    ':idventa' => $idventa,
+                    ':idcliente' => $idcliente,
+                    ':total_venta' => $venta['total_venta'],
+                    ':total_abono' => $montoAbono,
+                    ':saldo_venta' => $nuevoSaldo,
+                    ':tipo_pago' => $abono['tipo_pago'],
+                    ':fechapago' => $abono['fechapago'],
+                    ':tipo_banco' => $abono['tipo_banco'] ?? '',
+                    ':numero_boleta' => $abono['numero_boleta'] ?? '',
+                    ':recibo_caja_numero' => $abono['recibo_caja_numero'] ?? '',
+                    ':descripcion' => $abono['descripcion'] ?? '',
+                    ':idusuario' => $idusuario,
+                    ':idsucursal' => $idsucursal,
+                    ':fecha_creacion' => $fechaHora
+                ]);
+
+                // Obtener el ID del abono recién registrado
+                $idcta_cobrar = (int)$this->db->lastInsertId();
+
+                $stmtUpdate->execute([
+                    ':total_abono' => $montoAbono,
+                    ':saldo_venta' => $nuevoSaldo,
+                    ':descripcion' => $abono['descripcion'] ?? '',
+                    ':estadopago' => $estadopago,
+                    ':idventa' => $idventa
+                ]);
+
+                // Guardar los datos para los comprobantes
+                $comprobantes[] = [
+                    "idcta_cobrar" => $idcta_cobrar,
+                    "idventa" => $idventa,
+                    "idcliente" => $idcliente,
+                    "total_abono" => $montoAbono,
+                    "saldo_venta" => $nuevoSaldo,
+                    "fecha" => $fechaHora
+                ];
+
+                $totalRegistrados++;
+            }
+
+            $this->db->commit();
+
+            return [
+                "status" => "success",
+                "message" => "Abonos registrados correctamente",
+                "total_registrados" => $totalRegistrados,
+                "comprobantes" => $comprobantes
+            ];
+        } catch (\Throwable $e) {
+
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+
+            throw $e;
+        }
+    }
+
+
+
+
+    public function listarAbonos($fecha_inicio, $fecha_fin, $idusuario, $idsucursal): array
+    {
+        $sql = "SELECT
+                c.idcta_cobrar,
+                c.total_venta,
+                c.total_abono,
+                c.saldo_venta,
+                c.idventa,
+                c.condicion,
+                c.fecha_creacion,
+                c.tipo_pago,
+                c.fechapago,
+                c.numero_boleta,
+                c.recibo_caja_numero,
+                c.descripcion,
+                c.idusuario,
+                c.idsucursal,
+                u.nombre AS user,
+                s.nombre AS sucursales,
+                p.nombre AS clientes
+            FROM cta_cobrar c
+            INNER JOIN usuario u
+                ON u.idusuario = c.idusuario
+            INNER JOIN sucursal s
+                ON s.idsucursal = c.idsucursal
+            INNER JOIN persona p
+                ON p.idpersona = c.idcliente
+            WHERE c.fecha_creacion >= :fecha_inicio
+              AND c.fecha_creacion < DATE_ADD(:fecha_fin, INTERVAL 1 DAY)
+              AND c.idusuario = :idusuario
+              AND c.idsucursal = :idsucursal
+            ORDER BY c.idcta_cobrar DESC";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':fecha_inicio' => $fecha_inicio,
+            ':fecha_fin' => $fecha_fin,
+            ':idusuario' => $idusuario,
+            ':idsucursal' => $idsucursal
+        ]);
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+
+
+    public function corteAbonos($fecha_inicio, $fecha_fin, $idusuario, $idsucursal): array
+    {
+        $sql = "SELECT
+                c.tipo_pago,
+                COUNT(*) AS cantidad_abonos,
+                COALESCE(SUM(c.total_abono), 0) AS total_recibido
+            FROM cta_cobrar c
+            WHERE c.fecha_creacion >= :fecha_inicio
+              AND c.fecha_creacion < DATE_ADD(:fecha_fin, INTERVAL 1 DAY)
+              AND c.idusuario = :idusuario
+              AND c.idsucursal = :idsucursal
+              AND c.condicion = 1
+            GROUP BY c.tipo_pago
+            ORDER BY c.tipo_pago ASC";
+
+        $stmt = $this->db->prepare($sql);
+
+        $stmt->execute([
+            ':fecha_inicio' => $fecha_inicio,
+            ':fecha_fin' => $fecha_fin,
+            ':idusuario' => $idusuario,
+            ':idsucursal' => $idsucursal
+        ]);
+
+        $formasPago = $stmt->fetchAll(\PDO::FETCH_ASSOC);
+
+        $sqlUsuario = "SELECT nombre
+                   FROM usuario
+                   WHERE idusuario = :idusuario
+                   LIMIT 1";
+
+        $stmtUsuario = $this->db->prepare($sqlUsuario);
+        $stmtUsuario->execute([
+            ':idusuario' => $idusuario
+        ]);
+
+        $nombreUsuario = $stmtUsuario->fetchColumn();
+
+        $sqlSucursal = "SELECT nombre
+                    FROM sucursal
+                    WHERE idsucursal = :idsucursal
+                    LIMIT 1";
+
+        $stmtSucursal = $this->db->prepare($sqlSucursal);
+        $stmtSucursal->execute([
+            ':idsucursal' => $idsucursal
+        ]);
+
+        $nombreSucursal = $stmtSucursal->fetchColumn();
+
+        $totalGeneral = 0;
+        $cantidadGeneral = 0;
+
+        foreach ($formasPago as $pago) {
+            $totalGeneral += (float)$pago['total_recibido'];
+            $cantidadGeneral += (int)$pago['cantidad_abonos'];
+        }
+
+        return [
+            "fecha_inicio" => $fecha_inicio,
+            "fecha_fin" => $fecha_fin,
+            "idusuario" => (int)$idusuario,
+            "usuario" => $nombreUsuario ?: null,
+            "idsucursal" => (int)$idsucursal,
+            "sucursal" => $nombreSucursal ?: null,
+            "formas_pago" => $formasPago,
+            "cantidad_abonos" => $cantidadGeneral,
+            "total_general" => round($totalGeneral, 2)
+        ];
+    }
 }

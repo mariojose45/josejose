@@ -1378,4 +1378,34 @@ switch ($_GET["op"]) {
         echo json_encode($results);
 
         break;
+
+    case 'rptcompraventasxarticulo':
+
+        $fecha_inicio = $_REQUEST["fecha_inicio"];
+        $fecha_fin = $_REQUEST["fecha_fin"];
+        $idsucursal = $_REQUEST["idsucursal"];
+
+        $rspta = $consulta->rptcompraventasxarticulo($fecha_inicio, $fecha_fin, $idsucursal);
+        //Vamos a declarar un array
+        $data = array();
+
+        while ($reg = $rspta->fetch_object()) {
+
+            $data[] = array(
+                "0" => $reg->codigo,
+                "1" => $reg->articulo,
+                "2" => number_format($reg->total_compras, 2, '.', ''),
+                "3" => number_format($reg->total_ventas, 2, '.', ''),
+                "4" => number_format($reg->diferencia, 2, '.', '')
+            );
+        }
+        $results = array(
+            "sEcho" => 1, //Información para el datatables
+            "iTotalRecords" => count($data), //enviamos el total registros al datatable
+            "iTotalDisplayRecords" => count($data), //enviamos el total registros a visualizar
+            "aaData" => $data
+        );
+        echo json_encode($results);
+
+        break;
 }

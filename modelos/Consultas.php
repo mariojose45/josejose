@@ -1573,4 +1573,56 @@ GROUP by MONTH(fecha_hora)";
         AND c.estado='Aceptado' AND c.tipo_operacion='APERTURA' ";
         return ejecutarConsulta($sql);
     }
+
+
+public function rptcompraventasxarticulo($fecha_inicio, $fecha_fin, $idsucursal)
+{
+    $fecha_inicio = limpiarCadena($fecha_inicio);
+    $fecha_fin = limpiarCadena($fecha_fin);
+    $idsucursal = limpiarCadena($idsucursal);
+
+    $filtroSucursal = "";
+    if ($idsucursal != "TODOS") {
+        $filtroSucursal = " AND idsucursal = '$idsucursal'";
+    }
+
+    $sql = "SELECT
+                a.idarticulo,
+                a.codigo,
+                a.nombre AS articulo,
+                COALESCE(SUM(m.cantidad_compra), 0) AS total_compras,
+                COALESCE(SUM(m.cantidad_venta), 0) AS total_ventas,
+                COALESCE(SUM(m.cantidad_compra), 0) - COALESCE(SUM(m.cantidad_venta), 0) AS diferencia
+            FROM articulo a
+            INNER JOIN (
+                SELECT
+                    di.idarticulo,
+                    di.totalcantidadpresentacion AS cantidad_compra,
+                    0 AS cantidad_venta
+                FROM ingreso i
+                INNER JOIN detalle_ingreso di ON i.idingreso = di.idingreso
+                WHERE i.fecha_hora >= '$fecha_inicio'
+                AND i.fecha_hora < DATE_ADD('$fecha_fin', INTERVAL 1 DAY)
+                AND i.estado = 'Aceptado'
+                " . str_replace('idsucursal', 'i.idsucursal', $filtroSucursal) . "
+
+                UNION ALL
+
+                SELECT
+                    dv.idarticulo,
+                    0 AS cantidad_compra,
+                    dv.totalcantidadpresentacion AS cantidad_venta
+                FROM venta v
+                INNER JOIN detalle_venta dv ON v.idventa = dv.idventa
+                WHERE v.fecha_hora >= '$fecha_inicio'
+                AND v.fecha_hora < DATE_ADD('$fecha_fin', INTERVAL 1 DAY)
+                AND v.estado = 'Aceptado'
+                " . str_replace('idsucursal', 'v.idsucursal', $filtroSucursal) . "
+            ) m ON m.idarticulo = a.idarticulo
+            GROUP BY a.idarticulo, a.codigo, a.nombre
+            ORDER BY a.nombre ASC";
+
+    return ejecutarConsulta($sql);
+}
+
 }

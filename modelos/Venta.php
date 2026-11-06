@@ -1358,7 +1358,30 @@ class Venta
                     $numexis = 0;
 
                     while ($reeeq = $EXIS->fetch_object()) {
-                        $Tcan = $cantidad * $reeeq->cantmateriaprima;
+                        $idcomp = (int)$reeeq->idarticulo_costo;
+                        $debeDevolver = true;
+                        $Tcan = (float)$cantidad * (float)$reeeq->cantmateriaprima;
+
+                        // Si se configuraron componentes específicos para el combo desde la Nota de Crédito
+                        if (isset($articulos['combo_componentes']) && is_array($articulos['combo_componentes'])) {
+                            foreach ($articulos['combo_componentes'] as $compConfig) {
+                                if ((int)$compConfig['idproducto_padre'] === (int)$idarticulo && (int)$compConfig['idarticulo_componente'] === $idcomp) {
+                                    if (empty($compConfig['devolver']) || $compConfig['devolver'] == 0 || $compConfig['devolver'] === false || $compConfig['devolver'] === 'false') {
+                                        $debeDevolver = false;
+                                    } else {
+                                        if (isset($compConfig['cantidad_devolver']) && is_numeric($compConfig['cantidad_devolver'])) {
+                                            $Tcan = (float)$compConfig['cantidad_devolver'];
+                                        }
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+
+                        // Si no debe devolverse a bodega o cantidad es 0, omitir el reingreso de este componente
+                        if (!$debeDevolver || $Tcan <= 0) {
+                            continue;
+                        }
 
                         $sqlArticuloK = "SELECT stocksucursal FROM articuloxsucursal WHERE idarticulo='" . $reeeq->idarticulo_costo . "' AND idsucursal='" . $_SESSION["idsucursal"] . "'";
                         $ArticuloK = ejecutarConsultaSimpleFila($sqlArticuloK);
@@ -1588,7 +1611,30 @@ class Venta
                         $numexis = 0;
 
                         while ($reeeq = $EXIS->fetch_object()) {
-                            $Tcan = $cantidad * $reeeq->cantmateriaprima;
+                            $idcomp = (int)$reeeq->idarticulo_costo;
+                            $debeDevolver = true;
+                            $Tcan = (float)$cantidad * (float)$reeeq->cantmateriaprima;
+
+                            // Si se configuraron componentes específicos para el combo desde la Nota de Crédito
+                            if (isset($articulos['combo_componentes']) && is_array($articulos['combo_componentes'])) {
+                                foreach ($articulos['combo_componentes'] as $compConfig) {
+                                    if ((int)$compConfig['idproducto_padre'] === (int)$idarticulo && (int)$compConfig['idarticulo_componente'] === $idcomp) {
+                                        if (empty($compConfig['devolver']) || $compConfig['devolver'] == 0 || $compConfig['devolver'] === false || $compConfig['devolver'] === 'false') {
+                                            $debeDevolver = false;
+                                        } else {
+                                            if (isset($compConfig['cantidad_devolver']) && is_numeric($compConfig['cantidad_devolver'])) {
+                                                $Tcan = (float)$compConfig['cantidad_devolver'];
+                                            }
+                                        }
+                                        break;
+                                    }
+                                }
+                            }
+
+                            // Si no debe devolverse a bodega o cantidad es 0, omitir el reingreso de este componente
+                            if (!$debeDevolver || $Tcan <= 0) {
+                                continue;
+                            }
 
                             $sqlArticuloK = "SELECT stocksucursal FROM articuloxsucursal WHERE idarticulo='" . $reeeq->idarticulo_costo . "' AND idsucursal='" . $_SESSION["idsucursal"] . "'";
                             $ArticuloK = ejecutarConsultaSimpleFila($sqlArticuloK);
@@ -2320,7 +2366,7 @@ class Venta
                     (idarticulo, idsucursal, fecha_hora, concepto, num_documento, cantidad_existente, cantidad_modificacion, 
                     tipo_modificacion, cantidad_final, precio, responsable)
                     VALUES 
-                    ('" . $reeeq->idarticulo_costo . "', '" . $_SESSION["idsucursal"] . "', '$fechaHora', 'Ingreso por Anulación (Materia Prima)', '$idventa', 
+                    ('" . $reeeq->idarticulo_costo . "', '" . $reg->idsucursal . "', '$fechaHora', 'Ingreso por Anulación (Materia Prima)', '$idventa', 
                     '$stock_anterior', '$Tcan', 'Ingreso', '$stock_final', 
                     '0', '$nombreUser')";
                 ejecutarConsulta($sqlInsertKardex);
@@ -2456,12 +2502,12 @@ class Venta
             }
 
             $sqlcorrelativo = "UPDATE persona SET 
-        direccion='$direccion__GastoaVenta',
-        telefono='0',
-        email='sincorreo@gmail.com',
-        tipo_documento='$tipo_documento_cliente_GastoaVenta',
-        nombre='$nombreproveedor_GastoaVenta'
-        WHERE idpersona='$idcliente_GastoaVenta'";
+                direccion='$direccion__GastoaVenta',
+                telefono='0',
+                email='sincorreo@gmail.com',
+                tipo_documento='$tipo_documento_cliente_GastoaVenta',
+                nombre='$nombreproveedor_GastoaVenta'
+                WHERE idpersona='$idcliente_GastoaVenta'";
 
             ejecutarConsulta($sqlcorrelativo);
             $residcliente = $idcliente_GastoaVenta;
@@ -3507,5 +3553,29 @@ class Venta
                 INNER JOIN articulo a ON dv.idarticulo = a.idarticulo 
                 WHERE dv.idventa = '$idventa'";
         return ejecutarConsulta($sql);
+    }
+
+    public function listarComponentesCombo($idarticulo)
+    {
+        $sql = "SELECT 
+                    p.idproducto,
+                    dp.iddetalle_produccion,
+                    dp.idarticulo as idarticulo_componente,
+                    a.nombre as nombre_componente,
+                    a.codigo as codigo_componente,
+                    dp.cantidad as cantmateriaprima,
+                    dp.tipo_item,
+                    dp.precio_venta,
+                    dp.precio_compra
+                FROM produccion p 
+                INNER JOIN detalle_produccion dp ON p.idproduccion = dp.idproduccion
+                INNER JOIN articulo a ON dp.idarticulo = a.idarticulo
+                WHERE p.idproducto = '$idarticulo'";
+        $rspta = ejecutarConsulta($sql);
+        $componentes = array();
+        while ($reg = $rspta->fetch_object()) {
+            $componentes[] = $reg;
+        }
+        return $componentes;
     }
 }

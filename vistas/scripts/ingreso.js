@@ -1263,48 +1263,105 @@ function mostrar(idingreso) {
 
 
 // Función para anular registros
-function anular(idingreso) {
-    bootbox.confirm("¿Está seguro de anular el ingreso?", function (result) {
-        if (result) {
-            load(); // Mostrar un indicador de carga (si está implementado)
-            $.post("../ajax/ingreso.php?op=anular", { idingreso: idingreso }, function (response) {
-                try {
-                    // Parsear la respuesta como JSON
-                    const data = JSON.parse(response);
 
-                    // Mostrar un mensaje según el estado
-                    if (data.status) {
-                        Swal.fire({
-                            title: '¡Éxito!',
-                            text: data.message,
-                            icon: 'success',
-                            timer: 2000,
-                            timerProgressBar: true,
-                            willClose: () => {
-                                Swal.close();
-                                // Actualizar la tabla o recargar la página si es necesario
-                                window.location.reload();
-                            }
-                        });
-                    } else {
-                        Swal.fire({
-                            title: 'Error',
-                            text: data.message,
-                            icon: 'error',
-                            timer: 2000,
-                            timerProgressBar: true
-                        });
-                    }
-                } catch (error) {
-                    console.error("Error al procesar la respuesta del servidor:", error);
+function anular(idingreso) {
+
+    Swal.fire({
+        title: 'Anular ingreso',
+        text: 'Ingrese la contraseña de autorización para anular.',
+        input: 'password',
+        inputPlaceholder: 'Ingrese la contraseña',
+        inputAttributes: {
+            autocomplete: 'off'
+        },
+        showCancelButton: true,
+        confirmButtonText: 'Anular ingreso',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#6c757d',
+        allowOutsideClick: false,
+
+        preConfirm: (password) => {
+
+            if (password !== '5820005710') {
+                Swal.showValidationMessage('Contraseña incorrecta.');
+                return false;
+            }
+
+            return true;
+        }
+
+    }).then((result) => {
+
+        if (!result.isConfirmed) {
+            return;
+        }
+
+        Swal.fire({
+            title: 'Anulando ingreso...',
+            text: 'Espere un momento.',
+            allowOutsideClick: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+
+        $.post("../ajax/ingreso.php?op=anular", {
+            idingreso: idingreso
+        }, function (response) {
+
+            try {
+
+                const data = typeof response === 'string'
+                    ? JSON.parse(response)
+                    : response;
+
+                if (data.status) {
+
+                    Swal.fire({
+                        title: '¡Éxito!',
+                        text: data.message,
+                        icon: 'success',
+                        timer: 2000,
+                        timerProgressBar: true,
+                        showConfirmButton: false
+                    }).then(() => {
+                        window.location.reload();
+                    });
+
+                } else {
+
                     Swal.fire({
                         title: 'Error',
-                        text: 'Hubo un problema al procesar la solicitud.',
-                        icon: 'error'
+                        text: data.message,
+                        icon: 'error',
+                        confirmButtonText: 'Aceptar'
                     });
+
                 }
+
+            } catch (error) {
+
+                console.error("Error al procesar la respuesta:", error);
+
+                Swal.fire({
+                    title: 'Error',
+                    text: 'Hubo un problema al procesar la solicitud.',
+                    icon: 'error'
+                });
+
+            }
+
+        }).fail(function () {
+
+            Swal.fire({
+                title: 'Error de conexión',
+                text: 'No se pudo conectar con el servidor.',
+                icon: 'error'
             });
-        }
+
+        });
+
     });
 }
 

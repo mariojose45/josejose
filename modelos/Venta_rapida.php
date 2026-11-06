@@ -1012,7 +1012,28 @@ class Venta_rapida
                     $numexis = 0;
 
                     while ($reeeq = $EXIS->fetch_object()) {
-                        $Tcan = $cantidad * $reeeq->cantmateriaprima;
+                        $idcomp = (int)$reeeq->idarticulo_costo;
+                        $debeDevolver = true;
+                        $Tcan = (float)$cantidad * (float)$reeeq->cantmateriaprima;
+
+                        if (isset($articulos['combo_componentes']) && is_array($articulos['combo_componentes'])) {
+                            foreach ($articulos['combo_componentes'] as $compConfig) {
+                                if ((int)$compConfig['idproducto_padre'] === (int)$idarticulo && (int)$compConfig['idarticulo_componente'] === $idcomp) {
+                                    if (empty($compConfig['devolver']) || $compConfig['devolver'] == 0 || $compConfig['devolver'] === false || $compConfig['devolver'] === 'false') {
+                                        $debeDevolver = false;
+                                    } else {
+                                        if (isset($compConfig['cantidad_devolver']) && is_numeric($compConfig['cantidad_devolver'])) {
+                                            $Tcan = (float)$compConfig['cantidad_devolver'];
+                                        }
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (!$debeDevolver || $Tcan <= 0) {
+                            continue;
+                        }
 
                         $updateArticuloDetalle = "UPDATE articuloxsucursal SET stocksucursal=stocksucursal+$Tcan
                                         WHERE idarticulo='" . $reeeq->idarticulo_costo . "'   and idsucursal='" . $_SESSION["idsucursal"] . "' ";
@@ -1208,7 +1229,28 @@ class Venta_rapida
                         $numexis = 0;
 
                         while ($reeeq = $EXIS->fetch_object()) {
-                            $Tcan = $cantidad * $reeeq->cantmateriaprima;
+                            $idcomp = (int)$reeeq->idarticulo_costo;
+                            $debeDevolver = true;
+                            $Tcan = (float)$cantidad * (float)$reeeq->cantmateriaprima;
+
+                            if (isset($articulos['combo_componentes']) && is_array($articulos['combo_componentes'])) {
+                                foreach ($articulos['combo_componentes'] as $compConfig) {
+                                    if ((int)$compConfig['idproducto_padre'] === (int)$idarticulo && (int)$compConfig['idarticulo_componente'] === $idcomp) {
+                                        if (empty($compConfig['devolver']) || $compConfig['devolver'] == 0 || $compConfig['devolver'] === false || $compConfig['devolver'] === 'false') {
+                                            $debeDevolver = false;
+                                        } else {
+                                            if (isset($compConfig['cantidad_devolver']) && is_numeric($compConfig['cantidad_devolver'])) {
+                                                $Tcan = (float)$compConfig['cantidad_devolver'];
+                                            }
+                                        }
+                                        break;
+                                    }
+                                }
+                            }
+
+                            if (!$debeDevolver || $Tcan <= 0) {
+                                continue;
+                            }
 
                             $updateArticuloDetalle = "UPDATE articuloxsucursal SET stocksucursal=stocksucursal+$Tcan
                                                 WHERE idarticulo='" . $reeeq->idarticulo_costo . "'   and idsucursal='" . $_SESSION["idsucursal"] . "' ";

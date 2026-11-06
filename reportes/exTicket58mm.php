@@ -35,12 +35,12 @@ $alturaProductos = 0;
 foreach ($productos_principales as $p) {
     $descripcion = trim($p->descripcion . " " . $p->descripcion_detalle . " " . $p->presen);
     $texto = utf8_decode($descripcion);
-    
+
     // MultiCell de 58mm de ancho, Arial 10 (aprox 30 caracteres por línea)
     $lineas = ceil(strlen($texto) / 30);
     $lineas = $lineas == 0 ? 1 : $lineas;
     // Altura de descripción + altura de cantidad/PU/Subtotal (4mm) + Ln(1)
-    $alturaProductos += ($lineas * 4) + 4 + 1; 
+    $alturaProductos += ($lineas * 4) + 4 + 1;
 
     // Ojo: en este ticket de 58mm no se imprimen los hijos,
     // pero si lo hacen en un futuro, deberías calcular su altura aquí.
@@ -141,6 +141,16 @@ $pdf->MultiCell(
 // Número de venta
 $pdf->Ln(2);
 $pdf->SetFont('Arial', 'B', 14);
+// Venta interna
+$pdf->SetX($xposision);
+$pdf->MultiCell(
+    $ancchodefial,
+    4,
+    utf8_decode(" interno: #" . $regv->idventa),
+    0,
+    "C"
+);
+$pdf->SetFont('Arial', 'B', 10);
 $pdf->SetX($xposision);
 $pdf->MultiCell(
     $ancchodefial,
@@ -149,6 +159,10 @@ $pdf->MultiCell(
     0,
     "C"
 );
+
+$pdf->SetFont('Arial', 'B', 14);
+
+
 $pdf->SetFont('Arial', '', 10);
 
 // Separador
@@ -227,10 +241,10 @@ foreach ($productos_principales as $p) {
 
     // 2. Cantidad, PU y Subtotal en la siguiente línea
     $pdf->SetX($xposision);
-    
+
     // Validar si q_ref es nulo, vacío o 0
     $pu = (empty($p->q_ref) || $p->q_ref == 0) ? $p->precio_venta : $p->q_ref;
-    
+
     $pdf->Cell(15, 4, floatval($p->cantidad), 0, 0, 'L');
     $pdf->Cell(20, 4, number_format($pu, 2, '.', ','), 0, 0, 'C');
     $pdf->Cell(23, 4, number_format($p->subtotal, 2, '.', ','), 0, 1, 'C');
@@ -369,37 +383,9 @@ $pdf->MultiCell(
     "C"
 );
 
-// Venta interna
-$pdf->SetX($xposision);
-$pdf->MultiCell(
-    $ancchodefial,
-    4,
-    utf8_decode("Nº venta control interno: #" . $regv->idventa),
-    0,
-    "C"
-);
 
-// Efectivo
-$pdf->Ln(2);
-$pdf->SetFont('Arial', 'B', 14);
-$pdf->SetX($xposision);
-$pdf->MultiCell(
-    $ancchodefial,
-    6,
-    utf8_decode("Efectivo: " . $regv->cefectivo),
-    0,
-    "C"
-);
 
-// Cambio
-$pdf->SetX($xposision);
-$pdf->MultiCell(
-    $ancchodefial,
-    6,
-    utf8_decode("Cambio: " . $regv->rescambio),
-    0,
-    "C"
-);
+
 
 $pdf->SetFont('Arial', '', 10);
 

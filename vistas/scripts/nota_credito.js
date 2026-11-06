@@ -735,6 +735,7 @@ function limpiar() {
     $('#myModalImpresionFAc').modal('hide');
 
     $(".filas").remove();
+    $(".combo-row").remove();
     $("#total").html("0");
 
     //Obtenemos la fecha actual 
@@ -994,7 +995,8 @@ function agruparDatos() {
             precio_recargoQRef: [],
             descuento_porcentaje: [],
             subtotal1: [],
-            subtotaldes1: []
+            subtotaldes1: [],
+            combo_componentes: []
         }
     };
 
@@ -1034,6 +1036,25 @@ function agruparDatos() {
         datos.articulos.descuento_porcentaje.push(descuento_porcentaje);
         datos.articulos.subtotal1.push(subtotal1);
         datos.articulos.subtotaldes1.push(subtotaldes1);
+    });
+
+    // Recolectar configuración de componentes de combo a devolver
+    datos.articulos.combo_componentes = [];
+    $('.combo-comp-check').each(function () {
+        const chk = $(this);
+        const cIndex = chk.data('cont');
+        const idpadre = chk.data('idpadre');
+        const idcomp = chk.data('idcomponente');
+        const devolver = chk.is(':checked') ? 1 : 0;
+        const cantInput = $('#comp_cant_' + cIndex + '_' + idcomp);
+        const cantDevolver = devolver ? (parseFloat(cantInput.val()) || 0) : 0;
+
+        datos.articulos.combo_componentes.push({
+            idproducto_padre: idpadre,
+            idarticulo_componente: idcomp,
+            devolver: devolver,
+            cantidad_devolver: cantDevolver
+        });
     });
 
     const datosJSON = JSON.stringify(datos);
@@ -1467,9 +1488,9 @@ function agregarDetalle2(idarticulo, nombre, precio_venta, stock, descuento, sto
             var subtotal = cantidad * precio_venta;
             var fila = '<tr class="filas" data-id="' + idarticulo + '" id="fila' + cont + '">' +
                 '<td><button type="button" class="btn btn-danger" onclick="eliminarDetalle(' + cont + ')">X</button></td>' +
-                '<td><input type="hidden" name="idarticulo[]" value="' + idarticulo + '">' + nombre + '</td>' +
+                '<td><input type="hidden" name="idarticulo[]" value="' + idarticulo + '">' + nombre + '<div id="combo_badge_' + cont + '"></div></td>' +
                 '<td><input type="hidden" name="descripcion_detalle[]" value="."><input type="hidden" name="stockinven[]" value="' + stockinven + '">' + stockinven + '</td>' +
-                '<td><input style="width:60px" type="hidden" id="cantidadpresentacion' + cont + '" name="cantidadpresentacion[]" value="' + cantidadpresentacion + '" onchange="modificarSubototales()"><input style="width:100px" class="form-control"  onchange="modificarSubototalesxrango(' + cont + ',' + precio_rango1 + ',' + precio_rango2 + ',' + precio_rango3 + ',this)"  type="number" step="any"   id="cxcantidad' + idarticulo + '" name="cantidad[]" id="cantidad' + cont + '" value="' + cantidad + '"><input style="width:60px"  type="hidden" id="totalcantidadpresentacion' + cont + '" name="totalcantidadpresentacion[]" value="' + totalcantidadpresentacion + '" onchange="modificarSubototales()"></td>' +
+                '<td><input style="width:60px" type="hidden" id="cantidadpresentacion' + cont + '" name="cantidadpresentacion[]" value="' + cantidadpresentacion + '" onchange="modificarSubototales()"><input style="width:100px" class="form-control"  onchange="modificarSubototalesxrango(' + cont + ',' + precio_rango1 + ',' + precio_rango2 + ',' + precio_rango3 + ',this); actualizarCantidadesCombo(' + cont + ',\'' + idarticulo + '\');"  type="number" step="any"   id="cxcantidad' + idarticulo + '" name="cantidad[]" id="cantidad' + cont + '" value="' + cantidad + '"><input style="width:60px"  type="hidden" id="totalcantidadpresentacion' + cont + '" name="totalcantidadpresentacion[]" value="' + totalcantidadpresentacion + '" onchange="modificarSubototales()"></td>' +
                 `<td>
                 <select class="form-control" style="width:150px" name="presentacion[]" id="presentacionselect`+ cont + `" 
                 onchange="presentacionoculatardatos(`+ cont + `,` + precio_venta + `,` + stock_unidad + `,` + precio_unidad + `,` + stock_blister + `,` + precio_blister + `,
@@ -1486,7 +1507,7 @@ function agregarDetalle2(idarticulo, nombre, precio_venta, stock, descuento, sto
                 `<td><input  type="hidden"  name="presen[]" id="presen` + cont + `"value="` + presen + `" ">
                 <input type="hidden" name="precio_ventaSistema[]" id="precio_ventaSistema`+ cont + `" value="` + precio_venta + `">
                 <input type="hidden" name="precio_ventaSistema2[]" id="precio_ventaSistema2`+ cont + `" value="` + precio_venta + `">
-                <input class="form-control" style="width:100px" type="number" step="any" name="q_ref[]" id="q_ref`+ cont + `" value="` + precio_venta + `"  readonly >
+                <input class="form-control" style="width:100px" type="number" step="any" name="q_ref[]" id="q_ref`+ cont + `" value="` + precio_venta + `" onchange="modificarPrecioManual(` + cont + `)" >
                     <input type="hidden" step="any" name="precio_venta[]" style="width:100px"  id="precio_venta`+ cont + `" value="` + precio_venta + `" >
                     <input type="hidden" step="any" name="precio_recargoPV[]"  id="precio_recargoPV`+ cont + `" value="0" >
                     <input type="hidden" name="precio_recargoQRef[]"   id="precio_recargoQRef`+ cont + `" value="0" ></td>` +
@@ -1494,16 +1515,23 @@ function agregarDetalle2(idarticulo, nombre, precio_venta, stock, descuento, sto
                 '<td><input type="hidden" name="subtotal1[]" ><span name="subtotal" id="subtotal' + cont + '">' + subtotal + '</span></td>' +
                 '<td><input type="hidden" name="subtotaldes1[]" ><span name="subtotaldes" id="subtotaldes' + cont + '">' + subtotaldes + '</span></td>' +
                 '<td><button type="button" onclick="modificarSubototales()" class="btn btn-info"><i class="fa fa-refresh"></i></button></td>' +
+                '</tr>' +
+                '<tr id="combo-row-' + cont + '" class="combo-row" style="display:none; background-color: #fdfefe;">' +
+                '<td colspan="10" style="padding: 6px 15px; border-top: none; border-left: 4px solid #3c8dbc;">' +
+                '<div id="combo-container-' + cont + '"></div>' +
+                '</td>' +
                 '</tr>';
+            $('#detalles').append(fila);
+            verificarYRenderizarCombo(cont, idarticulo, cantidad);
             cont++;
             detalles = detalles + 1;
-            $('#detalles').append(fila);
         } else {
             var cxcantidad = parseInt($("#cxcantidad" + idarticulo).val()) + 1
             $("#cxcantidad" + idarticulo).val(cxcantidad)
 
             // Forzamos la ejecución de modificarSubototalesxrango para que se refleje el cambio en los subtotales
             modificarSubototalesxrango(cont, precio_rango1, precio_rango2, precio_rango3, $("#cxcantidad" + idarticulo)[0]);
+            actualizarCantidadesCombo(cont, idarticulo);
         }
         modificarSubototales();
     }
@@ -1881,9 +1909,143 @@ function evaluar() {
 
 function eliminarDetalle(indice) {
     $("#fila" + indice).remove();
+    $("#combo-row-" + indice).remove();
     calcularTotales();
     detalles = detalles - 1;
-    evaluar()
+    evaluar();
+}
+
+function modificarPrecioManual(id) {
+    var nuevoPrecio = parseFloat($("#q_ref" + id).val()) || 0;
+    $("#precio_venta" + id).val(nuevoPrecio);
+    $("#precio_ventaSistema" + id).val(nuevoPrecio);
+    $("#precio_ventaSistema2" + id).val(nuevoPrecio);
+    modificarSubototales();
+}
+
+function toggleComboRow(cont) {
+    $('#combo-row-' + cont).toggle();
+}
+
+function actualizarEstadoComponente(cont, idComp) {
+    const isChecked = $('#comp_check_' + cont + '_' + idComp).is(':checked');
+    const inputCant = $('#comp_cant_' + cont + '_' + idComp);
+    const tr = $('#tr_comp_' + cont + '_' + idComp);
+
+    if (isChecked) {
+        inputCant.prop('disabled', false);
+        const receta = parseFloat($('#comp_check_' + cont + '_' + idComp).data('receta')) || 1;
+        const cantPadre = parseFloat($('#cxcantidad' + $('#comp_check_' + cont + '_' + idComp).data('idpadre')).val()) || 1;
+        if (parseFloat(inputCant.val()) <= 0) {
+            inputCant.val(cantPadre * receta);
+        }
+        tr.removeClass('danger').addClass('success');
+    } else {
+        inputCant.val(0);
+        inputCant.prop('disabled', true);
+        tr.removeClass('success').addClass('danger');
+    }
+}
+
+function actualizarCantidadesCombo(cont, idarticulo) {
+    const cantPadre = parseFloat($('#cxcantidad' + idarticulo).val()) || 0;
+    $('#combo-container-' + cont + ' .combo-comp-check').each(function () {
+        const chk = $(this);
+        const idComp = chk.data('idcomponente');
+        if (chk.is(':checked')) {
+            const receta = parseFloat(chk.data('receta')) || 1;
+            $('#comp_cant_' + cont + '_' + idComp).val(cantPadre * receta);
+        }
+    });
+}
+
+function verificarYRenderizarCombo(cont, idarticulo, cantidad) {
+    $.post("../ajax/venta.php?op=listarComponentesCombo", { idarticulo: idarticulo }, function (data) {
+        try {
+            const componentes = typeof data === 'string' ? JSON.parse(data) : data;
+            if (componentes && componentes.length > 0) {
+                $('#combo_badge_' + cont).html(
+                    '<br><button type="button" class="btn btn-xs btn-warning" onclick="toggleComboRow(' + cont + ')" style="margin-top:4px;" title="Ver/Seleccionar componentes a devolver a inventario">' +
+                    '<i class="fa fa-cubes"></i> Componentes del Combo (' + componentes.length + ')' +
+                    '</button>'
+                );
+
+                let html = `
+                    <div class="panel panel-info" style="margin: 5px 0 10px 0; border: 1px solid #bce8f1; box-shadow: 0 1px 3px rgba(0,0,0,0.08);">
+                        <div class="panel-heading" style="padding: 6px 12px; font-weight: bold; background-color: #d9edf7; color: #31708f;">
+                            <i class="fa fa-cubes"></i> Componentes de este Combo a Reingresar al Inventario / Bodega
+                            <span class="pull-right" style="font-size: 11px; font-weight: normal; color: #31708f;">
+                                (Desmarque el producto que el cliente NO devolvió para NO sumarlo a bodega)
+                            </span>
+                        </div>
+                        <div class="panel-body" style="padding: 8px;">
+                            <table class="table table-bordered table-condensed table-hover" style="margin-bottom: 0; background-color: #fff;">
+                                <thead>
+                                    <tr class="active">
+                                        <th style="width: 80px; text-align: center;">¿Devolver?</th>
+                                        <th>Artículo Componente</th>
+                                        <th style="width: 140px; text-align: center;">Receta x Combo</th>
+                                        <th style="width: 180px; text-align: center;">Total a Reingresar (Stock)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                `;
+
+                componentes.forEach(function (comp) {
+                    const cantReceta = parseFloat(comp.cantmateriaprima) || 1;
+                    const cantTotalDevolver = (parseFloat(cantidad) || 1) * cantReceta;
+                    const idComp = comp.idarticulo_componente;
+
+                    html += `
+                        <tr id="tr_comp_${cont}_${idComp}" class="success">
+                            <td style="text-align: center; vertical-align: middle;">
+                                <input type="checkbox" class="combo-comp-check" 
+                                    id="comp_check_${cont}_${idComp}" 
+                                    data-cont="${cont}" 
+                                    data-idpadre="${idarticulo}" 
+                                    data-idcomponente="${idComp}" 
+                                    data-receta="${cantReceta}" 
+                                    checked 
+                                    style="width: 18px; height: 18px; cursor: pointer;"
+                                    onchange="actualizarEstadoComponente(${cont}, ${idComp})">
+                            </td>
+                            <td style="vertical-align: middle;">
+                                <strong>${comp.nombre_componente}</strong> 
+                                ${comp.codigo_componente ? '<span class="badge" style="background-color: #777;">' + comp.codigo_componente + '</span>' : ''}
+                            </td>
+                            <td style="text-align: center; vertical-align: middle;">
+                                ${cantReceta}
+                            </td>
+                            <td style="text-align: center; vertical-align: middle;">
+                                <div class="input-group input-group-sm" style="width: 140px; margin: 0 auto;">
+                                    <input type="number" step="any" min="0" 
+                                        class="form-control combo-comp-cant text-center" 
+                                        id="comp_cant_${cont}_${idComp}" 
+                                        data-cont="${cont}" 
+                                        data-idpadre="${idarticulo}" 
+                                        data-idcomponente="${idComp}" 
+                                        value="${cantTotalDevolver}">
+                                    <span class="input-group-addon"><i class="fa fa-cubes"></i></span>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+
+                $('#combo-container-' + cont).html(html);
+                $('#combo-row-' + cont).show();
+            }
+        } catch (e) {
+            console.error("Error al procesar componentes del combo:", e);
+        }
+    });
 }
 
 init();

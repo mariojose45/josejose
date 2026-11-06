@@ -1161,6 +1161,7 @@ class Cotizaciones
         dc.subtotal1,
         dc.subtotaldes1,
         a.nombre,
+        a.tipo_producto,
         asu.idsucursal,
         asu.stocksucursal as stock,
         asu.stockminimo,

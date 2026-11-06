@@ -325,6 +325,12 @@ switch ($_GET["op"]) {
         echo json_encode($rspta);
         break;
 
+    case 'listarComponentesCombo':
+        $idarticulo_combo = isset($_POST["idarticulo"]) ? limpiarCadena($_POST["idarticulo"]) : "";
+        $rspta = $venta->listarComponentesCombo($idarticulo_combo);
+        echo json_encode($rspta);
+        break;
+
     case 'anular':
         $rspta = $venta->anular($idventa);
         echo $rspta ? "Venta anulada" : "Venta no se puede anular";

@@ -177,7 +177,9 @@ switch ($_GET["op"]) {
 
         while ($reg = $rspta->fetch_object()) {
             $data[] = array(
-                "0" => '<button class="btn btn-warning btn-block" onclick="agregarDetalle(' . $reg->idventa . ',\'' . $reg->idcliente . '\',\'' . $reg->nombre_cliente . '\',\'' . $reg->tipo_comprobante . '\',\'' . $reg->numero_ecoFactura . '\',\'' . $reg->fecha . '\',\'' . $reg->total_venta . '\',\'' . $reg->total_abono . '\',\'' . $reg->saldo_venta . '\')"><span class="fa fa-plus"></span></button>',
+                "0" => '<button class="btn btn-warning btn-block" onclick="agregarDetalle(' . $reg->idventa . ',\'' . $reg->idcliente . '\',
+                \'' . $reg->nombre_cliente . '\',\'' . $reg->tipo_comprobante . '\',\'' . $reg->numero_ecoFactura . '\',\'' . $reg->fecha . '\',
+                \'' . $reg->total_venta . '\',\'' . $reg->total_abono . '\',\'' . $reg->saldo_venta . '\')"><span class="fa fa-plus"></span></button>',
                 "1" => $reg->idventa,
                 "2" => $reg->nombRuta,
                 "3" => $reg->nomSector,

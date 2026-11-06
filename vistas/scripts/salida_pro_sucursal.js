@@ -396,18 +396,18 @@ function agregarDetalleCanta(idarticulo, articulo, descripcion, precio_venta, st
     facturar_cero, cantidad) {
 
     // Validar si el stock es negativo
-    if (facturar_cero == 'NO') {
+    /*if (facturar_cero == 'NO') {
         if (parseInt(stock) < 0) {
             alert("No se puede agregar el artículo porque el stock es negativo");
             return;
         }
-    }
+    }*/
 
     // Validar si la cantidad es mayor al stock disponible
-    if (parseInt(cantidad) > parseInt(stock)) {
+    /*if (parseInt(cantidad) > parseInt(stock)) {
         alert("La cantidad ingresada es mayor al stock disponible");
         return;
-    }
+    }*/
 
     if (cantidad == 0 || cantidad == null) {
         cantidad = 1;

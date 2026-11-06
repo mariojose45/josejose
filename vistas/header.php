@@ -328,7 +328,7 @@ date_default_timezone_set('America/Guatemala');
                         </a>
                       </li>';
           }
-          ?>          
+          ?>
 
           <?php
           if ($_SESSION['mesarestaurante'] == 1) {
@@ -861,6 +861,7 @@ date_default_timezone_set('America/Guatemala');
                           <li><a href="cotizaciondesxfecha.php"><img class="iconos-tama efecto" src="../public/iconos/reporte.png"> Consulta Cotizaciones</a></li>
                           <li><a href="cotizaciondesxfechaDetalle.php"><img class="iconos-tama efecto" src="../public/iconos/reporte.png"> Consulta Cotizaciones Detallado</a></li>
                           <li><a href="cuadres_caja_cierre.php"><img class="iconos-tama efecto" src="../public/iconos/reporte.png"> Cierre Caja</a></li>
+                          <li><a href="rptcompraventaxarticulo.php"><img class="iconos-tama efecto" src="../public/iconos/reporte.png"> Compra Venta por Articulo</a></li>
                           
                         </ul>
                       </li>';

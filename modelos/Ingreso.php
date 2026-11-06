@@ -120,48 +120,48 @@ class Ingreso
             $articulos = $datosArticulos['articulos'];
             $numArticulos = count($articulos['idarticulo']);
             for ($i = 0; $i < $numArticulos; $i++) {
-                $idarticulo = $articulos['idarticulo'][$i];
-                $stockinven = $articulos['stockinven'][$i];
+                $idarticulo = intval($articulos['idarticulo'][$i]);
+                $stockinven = floatval($articulos['stockinven'][$i]);
                 $fechavencimiento = $articulos['fechavencimiento'][$i];
-                $cantidadpresentacion = $articulos['cantidadpresentacion'][$i];
-                $cantidad = $articulos['cantidad'][$i];
-                $totalcantidadpresentacion = $articulos['totalcantidadpresentacion'][$i];
+                $cantidadpresentacion = floatval($articulos['cantidadpresentacion'][$i]);
+                $cantidad = floatval($articulos['cantidad'][$i]);
+                $totalcantidadpresentacion = floatval($articulos['totalcantidadpresentacion'][$i]);
                 $presentacion = $articulos['presentacion'][$i];
                 $descripcion_detalle = $articulos['descripcion_detalle'][$i];
-                $precio_compra = $articulos['precio_compra'][$i];
-                $descuento_porcentaje = $articulos['descuento_porcentaje'][$i];
-                $precio_venta = $articulos['precio_venta'][$i];
-                $precio_ventaNocturno = $articulos['precio_ventaNocturno'][$i];
-                $precio_rango1_Mecanico = $articulos['precio_rango1_Mecanico'][$i];
-                $precio_rango1_Distribuidor = $articulos['precio_rango1_Distribuidor'][$i];
-                $precio_rango1_Mayorista = $articulos['precio_rango1_Mayorista'][$i];
-                $precio_rango2_MecanicoDos = $articulos['precio_rango2_MecanicoDos'][$i];
-                $precio_rango2_DistribuidorDos = $articulos['precio_rango2_DistribuidorDos'][$i];
-                $precio_rango2_MayoristaDos = $articulos['precio_rango2_MayoristaDos'][$i];
-                $precio_rango3_MecanicoTres = $articulos['precio_rango3_MecanicoTres'][$i];
-                $precio_rango3_DistribuidorTres = $articulos['precio_rango3_DistribuidorTres'][$i];
-                $precio_rango3_MayoristaTres = $articulos['precio_rango3_MayoristaTres'][$i];
-                $precio_unidad = $articulos['precio_unidad'][$i];
-                $precio_blister = $articulos['precio_blister'][$i];
-                $precio_caja = $articulos['precio_caja'][$i];
-                $precio_fardo = $articulos['precio_fardo'][$i];
-                $precio_sacos = $articulos['precio_sacos'][$i];
-                $precio_paquete = $articulos['precio_paquete'][$i];
-                $precio_07 = $articulos['precio_07'][$i];
-                $precio_08 = $articulos['precio_08'][$i];
-                $precio_09 = $articulos['precio_09'][$i];
-                $precio_10 = $articulos['precio_10'][$i];
-                $precio_11 = $articulos['precio_11'][$i];
-                $precio_12 = $articulos['precio_12'][$i];
-                $precio_13 = $articulos['precio_13'][$i];
-                $precio_14 = $articulos['precio_14'][$i];
-                $precio_15 = $articulos['precio_15'][$i];
-                $precio_16 = $articulos['precio_16'][$i];
-                $precio_17 = $articulos['precio_17'][$i];
-                $precio_18 = $articulos['precio_18'][$i];
-                $precio_19 = $articulos['precio_19'][$i];
-                $precio_20 = $articulos['precio_20'][$i];
-                $idsucursalDestino = $articulos['idsucursalDestino'][$i];
+                $precio_compra = floatval($articulos['precio_compra'][$i]);
+                $descuento_porcentaje = floatval($articulos['descuento_porcentaje'][$i]);
+                $precio_venta = floatval($articulos['precio_venta'][$i]);
+                $precio_ventaNocturno = floatval($articulos['precio_ventaNocturno'][$i]);
+                $precio_rango1_Mecanico = floatval($articulos['precio_rango1_Mecanico'][$i]);
+                $precio_rango1_Distribuidor = floatval($articulos['precio_rango1_Distribuidor'][$i]);
+                $precio_rango1_Mayorista = floatval($articulos['precio_rango1_Mayorista'][$i]);
+                $precio_rango2_MecanicoDos = floatval($articulos['precio_rango2_MecanicoDos'][$i]);
+                $precio_rango2_DistribuidorDos = floatval($articulos['precio_rango2_DistribuidorDos'][$i]);
+                $precio_rango2_MayoristaDos = floatval($articulos['precio_rango2_MayoristaDos'][$i]);
+                $precio_rango3_MecanicoTres = floatval($articulos['precio_rango3_MecanicoTres'][$i]);
+                $precio_rango3_DistribuidorTres = floatval($articulos['precio_rango3_DistribuidorTres'][$i]);
+                $precio_rango3_MayoristaTres = floatval($articulos['precio_rango3_MayoristaTres'][$i]);
+                $precio_unidad = floatval($articulos['precio_unidad'][$i]);
+                $precio_blister = floatval($articulos['precio_blister'][$i]);
+                $precio_caja = floatval($articulos['precio_caja'][$i]);
+                $precio_fardo = floatval($articulos['precio_fardo'][$i]);
+                $precio_sacos = floatval($articulos['precio_sacos'][$i]);
+                $precio_paquete = floatval($articulos['precio_paquete'][$i]);
+                $precio_07 = floatval($articulos['precio_07'][$i]);
+                $precio_08 = floatval($articulos['precio_08'][$i]);
+                $precio_09 = floatval($articulos['precio_09'][$i]);
+                $precio_10 = floatval($articulos['precio_10'][$i]);
+                $precio_11 = floatval($articulos['precio_11'][$i]);
+                $precio_12 = floatval($articulos['precio_12'][$i]);
+                $precio_13 = floatval($articulos['precio_13'][$i]);
+                $precio_14 = floatval($articulos['precio_14'][$i]);
+                $precio_15 = floatval($articulos['precio_15'][$i]);
+                $precio_16 = floatval($articulos['precio_16'][$i]);
+                $precio_17 = floatval($articulos['precio_17'][$i]);
+                $precio_18 = floatval($articulos['precio_18'][$i]);
+                $precio_19 = floatval($articulos['precio_19'][$i]);
+                $precio_20 = floatval($articulos['precio_20'][$i]);
+                $idsucursalDestino = intval($articulos['idsucursalDestino'][$i]);
 
                 $sqlArticulo = "SELECT 
                                     asu.precio_compra as pc_anterior, 
@@ -656,48 +656,48 @@ class Ingreso
             $articulos = $datosArticulos['articulos'];
             $numArticulos = count($articulos['idarticulo']);
             for ($i = 0; $i < $numArticulos; $i++) {
-                $idarticulo = $articulos['idarticulo'][$i];
-                $stockinven = $articulos['stockinven'][$i];
+                $idarticulo = intval($articulos['idarticulo'][$i]);
+                $stockinven = floatval($articulos['stockinven'][$i]);
                 $fechavencimiento = $articulos['fechavencimiento'][$i];
-                $cantidadpresentacion = $articulos['cantidadpresentacion'][$i];
-                $cantidad = $articulos['cantidad'][$i];
-                $totalcantidadpresentacion = $articulos['totalcantidadpresentacion'][$i];
+                $cantidadpresentacion = floatval($articulos['cantidadpresentacion'][$i]);
+                $cantidad = floatval($articulos['cantidad'][$i]);
+                $totalcantidadpresentacion = floatval($articulos['totalcantidadpresentacion'][$i]);
                 $presentacion = $articulos['presentacion'][$i];
                 $descripcion_detalle = $articulos['descripcion_detalle'][$i];
-                $precio_compra = $articulos['precio_compra'][$i];
-                $descuento_porcentaje = $articulos['descuento_porcentaje'][$i];
-                $precio_venta = $articulos['precio_venta'][$i];
-                $precio_ventaNocturno = $articulos['precio_ventaNocturno'][$i];
-                $precio_rango1_Mecanico = $articulos['precio_rango1_Mecanico'][$i];
-                $precio_rango1_Distribuidor = $articulos['precio_rango1_Distribuidor'][$i];
-                $precio_rango1_Mayorista = $articulos['precio_rango1_Mayorista'][$i];
-                $precio_rango2_MecanicoDos = $articulos['precio_rango2_MecanicoDos'][$i];
-                $precio_rango2_DistribuidorDos = $articulos['precio_rango2_DistribuidorDos'][$i];
-                $precio_rango2_MayoristaDos = $articulos['precio_rango2_MayoristaDos'][$i];
-                $precio_rango3_MecanicoTres = $articulos['precio_rango3_MecanicoTres'][$i];
-                $precio_rango3_DistribuidorTres = $articulos['precio_rango3_DistribuidorTres'][$i];
-                $precio_rango3_MayoristaTres = $articulos['precio_rango3_MayoristaTres'][$i];
-                $precio_unidad = $articulos['precio_unidad'][$i];
-                $precio_blister = $articulos['precio_blister'][$i];
-                $precio_caja = $articulos['precio_caja'][$i];
-                $precio_fardo = $articulos['precio_fardo'][$i];
-                $precio_sacos = $articulos['precio_sacos'][$i];
-                $precio_paquete = $articulos['precio_paquete'][$i];
-                $precio_07 = $articulos['precio_07'][$i];
-                $precio_08 = $articulos['precio_08'][$i];
-                $precio_09 = $articulos['precio_09'][$i];
-                $precio_10 = $articulos['precio_10'][$i];
-                $precio_11 = $articulos['precio_11'][$i];
-                $precio_12 = $articulos['precio_12'][$i];
-                $precio_13 = $articulos['precio_13'][$i];
-                $precio_14 = $articulos['precio_14'][$i];
-                $precio_15 = $articulos['precio_15'][$i];
-                $precio_16 = $articulos['precio_16'][$i];
-                $precio_17 = $articulos['precio_17'][$i];
-                $precio_18 = $articulos['precio_18'][$i];
-                $precio_19 = $articulos['precio_19'][$i];
-                $precio_20 = $articulos['precio_20'][$i];
-                $idsucursalDestino = $articulos['idsucursalDestino'][$i];
+                $precio_compra = floatval($articulos['precio_compra'][$i]);
+                $descuento_porcentaje = floatval($articulos['descuento_porcentaje'][$i]);
+                $precio_venta = floatval($articulos['precio_venta'][$i]);
+                $precio_ventaNocturno = floatval($articulos['precio_ventaNocturno'][$i]);
+                $precio_rango1_Mecanico = floatval($articulos['precio_rango1_Mecanico'][$i]);
+                $precio_rango1_Distribuidor = floatval($articulos['precio_rango1_Distribuidor'][$i]);
+                $precio_rango1_Mayorista = floatval($articulos['precio_rango1_Mayorista'][$i]);
+                $precio_rango2_MecanicoDos = floatval($articulos['precio_rango2_MecanicoDos'][$i]);
+                $precio_rango2_DistribuidorDos = floatval($articulos['precio_rango2_DistribuidorDos'][$i]);
+                $precio_rango2_MayoristaDos = floatval($articulos['precio_rango2_MayoristaDos'][$i]);
+                $precio_rango3_MecanicoTres = floatval($articulos['precio_rango3_MecanicoTres'][$i]);
+                $precio_rango3_DistribuidorTres = floatval($articulos['precio_rango3_DistribuidorTres'][$i]);
+                $precio_rango3_MayoristaTres = floatval($articulos['precio_rango3_MayoristaTres'][$i]);
+                $precio_unidad = floatval($articulos['precio_unidad'][$i]);
+                $precio_blister = floatval($articulos['precio_blister'][$i]);
+                $precio_caja = floatval($articulos['precio_caja'][$i]);
+                $precio_fardo = floatval($articulos['precio_fardo'][$i]);
+                $precio_sacos = floatval($articulos['precio_sacos'][$i]);
+                $precio_paquete = floatval($articulos['precio_paquete'][$i]);
+                $precio_07 = floatval($articulos['precio_07'][$i]);
+                $precio_08 = floatval($articulos['precio_08'][$i]);
+                $precio_09 = floatval($articulos['precio_09'][$i]);
+                $precio_10 = floatval($articulos['precio_10'][$i]);
+                $precio_11 = floatval($articulos['precio_11'][$i]);
+                $precio_12 = floatval($articulos['precio_12'][$i]);
+                $precio_13 = floatval($articulos['precio_13'][$i]);
+                $precio_14 = floatval($articulos['precio_14'][$i]);
+                $precio_15 = floatval($articulos['precio_15'][$i]);
+                $precio_16 = floatval($articulos['precio_16'][$i]);
+                $precio_17 = floatval($articulos['precio_17'][$i]);
+                $precio_18 = floatval($articulos['precio_18'][$i]);
+                $precio_19 = floatval($articulos['precio_19'][$i]);
+                $precio_20 = floatval($articulos['precio_20'][$i]);
+                $idsucursalDestino = intval($articulos['idsucursalDestino'][$i]);
 
                 $sqlArticulo = "SELECT 
                                     asu.precio_compra as pc_anterior, 
@@ -832,26 +832,31 @@ class Ingreso
     //Implementamos un método para anular categorías
     public function anular($idingreso)
     {
-        // Verificar si existe un ingreso posterior
-        $sqlValidar = "SELECT COUNT(*) as total FROM ingreso WHERE idingreso > '$idingreso'";
-        $resultadoValidar = ejecutarConsultaSimpleFila($sqlValidar);
-
-        if ($resultadoValidar['total'] > 0) {
-            return [
-                "status" => false,
-                "message" => "No se puede anular la operación porque ya existe un ingreso posterior registrado.",
-            ];
-        }
-
-        // Continuar con la anulación si no hay ingresos posteriores
         date_default_timezone_set('America/Guatemala');
         $fechaHora = date('Y-m-d H:i:s');
 
         @session_start();
-        $idusuario_session = $_SESSION["idusuario"];
+        $idusuario_session = isset($_SESSION["idusuario"]) ? $_SESSION["idusuario"] : '1';
         $sqlUsuarioK = "SELECT nombre FROM usuario WHERE idusuario='" . $idusuario_session . "'";
         $resUser = ejecutarConsultaSimpleFila($sqlUsuarioK);
         $nombreUser = $resUser ? $resUser["nombre"] : 'Sistema';
+
+        // Validar existencia y estado del ingreso
+        $sqlIngresoEstado = "SELECT estado, fecha_hora FROM ingreso WHERE idingreso='$idingreso'";
+        $resIngreso = ejecutarConsultaSimpleFila($sqlIngresoEstado);
+        if (!$resIngreso) {
+            return [
+                "status" => false,
+                "message" => "El ingreso no existe.",
+            ];
+        }
+        if ($resIngreso['estado'] == 'Anulado') {
+            return [
+                "status" => false,
+                "message" => "El ingreso ya se encuentra anulado.",
+            ];
+        }
+        $fecha_hora_ingreso = $resIngreso['fecha_hora'];
 
         $sql = "UPDATE ingreso SET estado='Anulado' WHERE idingreso='$idingreso'";
         ejecutarConsulta($sql);
@@ -863,26 +868,130 @@ class Ingreso
         $Detalle = ejecutarConsulta($sqlDetalleingreso);
 
         while ($reg = $Detalle->fetch_object()) {
-            $sqlArticulo1 = "SELECT stocksucursal FROM articuloxsucursal WHERE idarticulo='{$reg->idarticulo}' AND idsucursal='{$reg->idsucursalDestino}'";
-            $Articulo1 = ejecutarConsultaSimpleFila($sqlArticulo1);
-            $stock_actual = $Articulo1 ? floatval($Articulo1["stocksucursal"]) : 0;
+            $idarticulo = $reg->idarticulo;
+            $idsucursal = $reg->idsucursalDestino;
+            $cantidad_anulada = floatval($reg->totalcantidadpresentacion);
+            $precio_anulado = floatval($reg->precio_compra);
+            $pc_anterior_anterior = floatval($reg->pc_anterior_anterior);
 
-            $updateArticuloDetalle = "UPDATE articuloxsucursal SET 
-                                            stocksucursal = stocksucursal - " . $reg->totalcantidadpresentacion . ",
-                                            precio_compra = " . $reg->pc_anterior_anterior . "
-                                        WHERE idarticulo = " . $reg->idarticulo . " 
-                                        AND idsucursal = '" . $reg->idsucursalDestino . "'";
-            ejecutarConsulta($updateArticuloDetalle);
+            // Verificar tipo de producto
+            $sqlTipo = "SELECT tipo_producto FROM articulo WHERE idarticulo='$idarticulo'";
+            $resTipo = ejecutarConsultaSimpleFila($sqlTipo);
+            $tipo_producto = $resTipo ? $resTipo["tipo_producto"] : '';
 
-            $kardex_stock_final = $stock_actual - floatval($reg->totalcantidadpresentacion);
-            $sqlInsertKardex = "INSERT INTO kardex_movimientos 
-            (idarticulo, idsucursal, fecha_hora, concepto, num_documento, cantidad_existente, cantidad_modificacion, 
-            tipo_modificacion, cantidad_final, precio, responsable)
-            VALUES 
-            ('{$reg->idarticulo}', '{$reg->idsucursalDestino}', '$fechaHora', 'Salida por Anulación de Compra', '$idingreso', 
-            '$stock_actual', '{$reg->totalcantidadpresentacion}', 'Salida', '$kardex_stock_final', 
-            '{$reg->precio_compra}', '$nombreUser')";
-            ejecutarConsulta($sqlInsertKardex);
+            if ($tipo_producto != "Servicios" && $tipo_producto != "Combos") {
+                // Stock y precio actual en articuloxsucursal
+                $sqlArticulo1 = "SELECT stocksucursal, precio_compra FROM articuloxsucursal WHERE idarticulo='$idarticulo' AND idsucursal='$idsucursal'";
+                $Articulo1 = ejecutarConsultaSimpleFila($sqlArticulo1);
+                $stock_actual = $Articulo1 ? floatval($Articulo1["stocksucursal"]) : 0;
+                $precio_actual = $Articulo1 ? floatval($Articulo1["precio_compra"]) : 0;
+
+                $nuevo_stock = $stock_actual - $cantidad_anulada;
+
+                // ========================================================
+                // CÁLCULO PRECISO DEL PRECIO DE COMPRA AL ANULAR CUALQUIER INGRESO
+                // ========================================================
+                // Verificar si existen ingresos posteriores activos para este artículo y sucursal
+                $sqlPosteriores = "SELECT COUNT(*) as total_posteriores 
+                                   FROM detalle_ingreso di 
+                                   INNER JOIN ingreso i ON i.idingreso = di.idingreso 
+                                   WHERE di.idarticulo = '$idarticulo' 
+                                     AND di.idsucursalDestino = '$idsucursal' 
+                                     AND i.estado = 'Aceptado' 
+                                     AND i.idingreso != '$idingreso' 
+                                     AND (i.fecha_hora > '$fecha_hora_ingreso' OR (i.fecha_hora = '$fecha_hora_ingreso' AND i.idingreso > '$idingreso'))";
+                $resPost = ejecutarConsultaSimpleFila($sqlPosteriores);
+                $hay_posteriores = ($resPost && intval($resPost['total_posteriores']) > 0);
+
+                if ($hay_posteriores) {
+                    // CASO A: Existen compras posteriores a este ingreso.
+                    // Se recalcula revirtiendo el promedio ponderado del ingreso anulado.
+                    if ($nuevo_stock > 0) {
+                        $valor_total_actual = $stock_actual * $precio_actual;
+                        $valor_anulado = $cantidad_anulada * $precio_anulado;
+                        $valor_restante = $valor_total_actual - $valor_anulado;
+
+                        if ($valor_restante > 0) {
+                            $nuevo_precio = $valor_restante / $nuevo_stock;
+                        } else {
+                            // Si por ventas intermedias el valor restante quedó <= 0,
+                            // tomamos el precio de la compra activa más reciente
+                            $sqlUltimo = "SELECT di.precio_compra 
+                                          FROM detalle_ingreso di 
+                                          INNER JOIN ingreso i ON i.idingreso = di.idingreso 
+                                          WHERE di.idarticulo = '$idarticulo' 
+                                            AND di.idsucursalDestino = '$idsucursal' 
+                                            AND i.estado = 'Aceptado' 
+                                            AND i.idingreso != '$idingreso' 
+                                          ORDER BY i.fecha_hora DESC, i.idingreso DESC 
+                                          LIMIT 1";
+                            $resUltimo = ejecutarConsultaSimpleFila($sqlUltimo);
+                            $nuevo_precio = ($resUltimo && floatval($resUltimo['precio_compra']) > 0) 
+                                ? floatval($resUltimo['precio_compra']) 
+                                : ($pc_anterior_anterior > 0 ? $pc_anterior_anterior : $precio_actual);
+                        }
+                    } else {
+                        // Si el stock queda en 0 o negativo, usamos el precio de la compra activa más reciente
+                        $sqlUltimo = "SELECT di.precio_compra 
+                                      FROM detalle_ingreso di 
+                                      INNER JOIN ingreso i ON i.idingreso = di.idingreso 
+                                      WHERE di.idarticulo = '$idarticulo' 
+                                        AND di.idsucursalDestino = '$idsucursal' 
+                                        AND i.estado = 'Aceptado' 
+                                        AND i.idingreso != '$idingreso' 
+                                      ORDER BY i.fecha_hora DESC, i.idingreso DESC 
+                                      LIMIT 1";
+                        $resUltimo = ejecutarConsultaSimpleFila($sqlUltimo);
+                        $nuevo_precio = ($resUltimo && floatval($resUltimo['precio_compra']) > 0) 
+                            ? floatval($resUltimo['precio_compra']) 
+                            : ($pc_anterior_anterior > 0 ? $pc_anterior_anterior : $precio_actual);
+                    }
+                } else {
+                    // CASO B: NO existen compras posteriores (era el último ingreso registrado para este producto).
+                    // El precio debe revertir directamente al precio anterior a esta compra ($pc_anterior_anterior).
+                    if ($pc_anterior_anterior > 0) {
+                        $nuevo_precio = $pc_anterior_anterior;
+                    } else {
+                        // Si no había precio anterior registrado (pc_anterior era 0),
+                        // buscamos si hay alguna compra anterior activa en el sistema
+                        $sqlAnterior = "SELECT di.precio_compra 
+                                        FROM detalle_ingreso di 
+                                        INNER JOIN ingreso i ON i.idingreso = di.idingreso 
+                                        WHERE di.idarticulo = '$idarticulo' 
+                                          AND di.idsucursalDestino = '$idsucursal' 
+                                          AND i.estado = 'Aceptado' 
+                                          AND i.idingreso != '$idingreso' 
+                                        ORDER BY i.fecha_hora DESC, i.idingreso DESC 
+                                        LIMIT 1";
+                        $resAnt = ejecutarConsultaSimpleFila($sqlAnterior);
+                        if ($resAnt && floatval($resAnt['precio_compra']) > 0) {
+                            $nuevo_precio = floatval($resAnt['precio_compra']);
+                        } else {
+                            // Si no queda ninguna compra activa en el sistema:
+                            $nuevo_precio = ($nuevo_stock > 0) ? $precio_actual : 0;
+                        }
+                    }
+                }
+
+                $nuevo_precio = round(max(0, $nuevo_precio), 6);
+
+                $updateArticuloDetalle = "UPDATE articuloxsucursal SET 
+                                                stocksucursal = $nuevo_stock,
+                                                precio_compra = $nuevo_precio
+                                            WHERE idarticulo = $idarticulo 
+                                            AND idsucursal = '$idsucursal'";
+                ejecutarConsulta($updateArticuloDetalle);
+
+                $kardex_stock_final = $stock_actual - $cantidad_anulada;
+                $sqlInsertKardex = "INSERT INTO kardex_movimientos 
+                (idarticulo, idsucursal, fecha_hora, concepto, num_documento, cantidad_existente, cantidad_modificacion, 
+                tipo_modificacion, cantidad_final, precio, responsable)
+                VALUES 
+                ('$idarticulo', '$idsucursal', '$fechaHora', 'Salida por Anulación de Compra', '$idingreso', 
+                '$stock_actual', '$cantidad_anulada', 'Salida', '$kardex_stock_final', 
+                '$precio_anulado', '$nombreUser')";
+                ejecutarConsulta($sqlInsertKardex);
+            }
         }
 
         return [
