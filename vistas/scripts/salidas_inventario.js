@@ -11,6 +11,11 @@ function init() {
         $("#idusuario_salida").html(r);
         $('#idusuario_salida').selectpicker('refresh');
     });
+    //Cargamos las sucursales para el modal
+    $.post("../ajax/salidas_inventario.php?op=selectSucursal", function (r) {
+        $("#idsucursal_modal").html(r);
+        $('#idsucursal_modal').selectpicker('refresh');
+    });
 }
 
 //Función limpiar   
@@ -97,6 +102,7 @@ function listar() {
 
 //Función ListarArticulos
 function listarArticulos() {
+    var idsucursal_modal = $('#idsucursal_modal').val();
     tabla = $('#tblarticulos').dataTable(
         {
             "aProcessing": true,//Activamos el procesamiento del datatables
@@ -109,6 +115,7 @@ function listarArticulos() {
             {
                 url: '../ajax/salidas_inventario.php?op=listarArticulosVenta',
                 type: "get",
+                data: { idsucursal: idsucursal_modal },
                 dataType: "json",
                 error: function (e) {
                     console.log(e.responseText);
@@ -129,6 +136,8 @@ function agruparDatos() {
             cantidad: [],
             totalcantidadpresentacion: [],
             presentacion: [],
+            tipo_operacion: [],
+            idsucursal: [],
             descripcion_detalle: [],
             precio_venta: []
         }
@@ -140,6 +149,8 @@ function agruparDatos() {
         const cantidad = $(this).find('input[name="cantidad[]"]').val();
         const totalcantidadpresentacion = $(this).find('input[name="totalcantidadpresentacion[]"]').val();
         const presentacion = $(this).find('select[name="presentacion[]"]').val();
+        const tipo_operacion = $(this).find('select[name="tipo_operacion[]"]').val();
+        const idsucursal = $(this).find('input[name="idsucursal[]"]').val();
         const descripcion_detalle = $(this).find('input[name="descripcion_detalle[]"]').val();
         const precio_venta = $(this).find('input[name="precio_venta[]"]').val();
 
@@ -148,6 +159,8 @@ function agruparDatos() {
         datos.articulos.cantidad.push(cantidad);
         datos.articulos.totalcantidadpresentacion.push(totalcantidadpresentacion);
         datos.articulos.presentacion.push(presentacion);
+        datos.articulos.tipo_operacion.push(tipo_operacion);
+        datos.articulos.idsucursal.push(idsucursal);
         datos.articulos.descripcion_detalle.push(descripcion_detalle);
         datos.articulos.precio_venta.push(precio_venta);
     });
@@ -276,28 +289,28 @@ var detalles = 0;
 $("#btnGuardar").hide();
 
 
-function agregarDetalleCanta(idarticulo, articulo, descripcion, precio_venta, stock, 
-    descuento_porcentaje, 
-    nombre_01,stock_unidad, precio_unidad,
-    nombre_02,stock_blister, precio_blister, 
-    nombre_03,stock_caja, precio_caja, 
-    nombre_04,stock_fardo, precio_fardo, 
-    nombre_05,stock_sacos, precio_sacos,
-    nombre_06,stock_paquete, precio_paquete, 
-    nombre_07,stock_07, precio_07,
-    nombre_08,stock_08, precio_08,
-    nombre_09,stock_09, precio_09,
-    nombre_10,stock_10, precio_10,
-    nombre_11,stock_11, precio_11,
-    nombre_12,stock_12, precio_12,
-    nombre_13,stock_13, precio_13,
-    nombre_14,stock_14, precio_14,
-    nombre_15,stock_15, precio_15,
-    nombre_16,stock_16, precio_16,
-    nombre_17,stock_17, precio_17,
-    nombre_18,stock_18, precio_18,
-    nombre_19,stock_19, precio_19,
-    nombre_20,stock_20, precio_20,facturar_cero,
+function agregarDetalleCanta(idarticulo, articulo, descripcion, precio_venta, stock,
+    descuento_porcentaje,
+    nombre_01, stock_unidad, precio_unidad,
+    nombre_02, stock_blister, precio_blister,
+    nombre_03, stock_caja, precio_caja,
+    nombre_04, stock_fardo, precio_fardo,
+    nombre_05, stock_sacos, precio_sacos,
+    nombre_06, stock_paquete, precio_paquete,
+    nombre_07, stock_07, precio_07,
+    nombre_08, stock_08, precio_08,
+    nombre_09, stock_09, precio_09,
+    nombre_10, stock_10, precio_10,
+    nombre_11, stock_11, precio_11,
+    nombre_12, stock_12, precio_12,
+    nombre_13, stock_13, precio_13,
+    nombre_14, stock_14, precio_14,
+    nombre_15, stock_15, precio_15,
+    nombre_16, stock_16, precio_16,
+    nombre_17, stock_17, precio_17,
+    nombre_18, stock_18, precio_18,
+    nombre_19, stock_19, precio_19,
+    nombre_20, stock_20, precio_20, facturar_cero,
     cantidad) {
 
     if (facturar_cero == 'NO') {
@@ -305,7 +318,7 @@ function agregarDetalleCanta(idarticulo, articulo, descripcion, precio_venta, st
         if (parseInt(cantidad) > parseInt(stock)) {
             alert("La cantidad ingresada es mayor al stock disponible");
             return;
-        }  
+        }
     }
 
 
@@ -320,12 +333,14 @@ function agregarDetalleCanta(idarticulo, articulo, descripcion, precio_venta, st
     var totalcantidadpresentacion = 1;
 
     if (idarticulo != "") {
+        var idsucursal_sel = $("#idsucursal_modal").val();
+        var nombre_sucursal_sel = $("#idsucursal_modal option:selected").text();
         var subtotal = cantidad * precio_venta;
         var fila = '<tr class="filas" id="fila' + cont + '">' +
             '<td><button type="button" class="btn btn-danger" onclick="eliminarDetalle(' + cont + ')">X</button></td>' +
             '<td><input type="hidden" name="idarticulo[]" style="width:100px" value="' + idarticulo + '">' + articulo + ' ' + descripcion + '</td>' +
             '<td><input type="hidden" name="stock_inventario[]" style="width:100px" value="' + stock + '">' + stock + '</td>' +
-            '<td><input style="width:60px" type="hidden" id="cantidadpresentacion' + cont + '" name="cantidadpresentacion[]" value="' + cantidadpresentacion + '" onchange="modificarSubototales()"><input style="width:60px" class="form-control"  onchange="modificarSubototales()"  type="number" step="any"  class="form-control"  id="cxcantidad' + idarticulo + '" name="cantidad[]" id="cantidad' + cont + '" value="' + cantidad + '"><input style="width:60px"  type="hidden" id="totalcantidadpresentacion' + cont + '" name="totalcantidadpresentacion[]" value="' + totalcantidadpresentacion + '" onchange="modificarSubototales()"></td>' +
+            '<td><input style="width:60px" type="hidden" id="cantidadpresentacion' + cont + '" name="cantidadpresentacion[]" value="' + cantidadpresentacion + '" onchange="modificarSubototales()"><input style="width:100px" class="form-control"  onchange="modificarSubototales()"  type="number" step="any"  class="form-control"  id="cxcantidad' + idarticulo + '" name="cantidad[]" id="cantidad' + cont + '" value="' + cantidad + '"><input style="width:60px"  type="hidden" id="totalcantidadpresentacion' + cont + '" name="totalcantidadpresentacion[]" value="' + totalcantidadpresentacion + '" onchange="modificarSubototales()"></td>' +
             `<td>
                     <select class="form-control" style="width:150px" name="presentacion[]" id="presentacionselect`+ cont + `" 
                     onchange="presentacionoculatardatos(`+ cont + `,` + precio_venta + `,
@@ -371,6 +386,13 @@ function agregarDetalleCanta(idarticulo, articulo, descripcion, precio_venta, st
                         `+ (parseInt(stock_20) > 0 ? `<option value="${nombre_20}">${nombre_20}</option>` : ``) + `
                     </select>
                 </td>`+
+            `<td>
+                <select class="form-control" style="width:120px" name="tipo_operacion[]" id="tipo_operacion` + cont + `">
+                    <option value="Salida">Salida</option>
+                    <option value="Entrada">Entrada</option>
+                </select>
+            </td>` +
+            '<td><input type="hidden" name="idsucursal[]" id="idsucursal' + cont + '" value="' + idsucursal_sel + '">' + nombre_sucursal_sel + '</td>' +
             '<td><input  type="text" class="form-control" name="descripcion_detalle[]" style="width:100px" id="descripcion_detalle[]"  ></td>' +
             '<td style="display:none">' + precioventasucursalr + '</td>' +
             '<td style="display:none"><input type="number" step="any" class="form-control" onchange="modificarSubototales()" style="width:100px" name="precio_venta[]" id="precio_venta[]" value="' + precio_venta + '" ></td>' +
@@ -433,12 +455,12 @@ function agregarDetalleCanta(idarticulo, articulo, descripcion, precio_venta, st
    // }
 
 }*/
-function presentacionoculatardatos(id, precio_venta, 
-    nombre_01, stock_unidad, precio_unidad, 
+function presentacionoculatardatos(id, precio_venta,
+    nombre_01, stock_unidad, precio_unidad,
     nombre_02, stock_blister, precio_blister,
-    nombre_03, stock_caja, precio_caja, 
-    nombre_04, stock_fardo, precio_fardo, 
-    nombre_05, stock_sacos, precio_sacos, 
+    nombre_03, stock_caja, precio_caja,
+    nombre_04, stock_fardo, precio_fardo,
+    nombre_05, stock_sacos, precio_sacos,
     nombre_06, stock_paquete, precio_paquete,
     nombre_07, stock_07, precio_07,
     nombre_08, stock_08, precio_08,
@@ -521,7 +543,7 @@ function presentacionoculatardatos(id, precio_venta,
 
         $("#precio_ventaSistema" + id).val(precioventaunidad);
         $("#precio_ventaSistema2" + id).val(precio_sacos);
-        
+
     }
     else if (presentacion == nombre_06) {
         var precioventaunidad = 0;
@@ -550,7 +572,7 @@ function presentacionoculatardatos(id, precio_venta,
         $("#precio_ventaSistema" + id).val(precioventaunidad);
         $("#precio_ventaSistema2" + id).val(precio_07);
 
-    }   
+    }
     else if (presentacion == nombre_08) {
         var precioventaunidad = 0;
         if (stock_08 > 0) {
@@ -562,7 +584,7 @@ function presentacionoculatardatos(id, precio_venta,
         $("#presen" + id).val(nombre_08);
 
         $("#precio_ventaSistema" + id).val(precioventaunidad);
-        $("#precio_ventaSistema2" + id).val(precio_08);        
+        $("#precio_ventaSistema2" + id).val(precio_08);
     }
     else if (presentacion == nombre_09) {
         var precioventaunidad = 0;
@@ -858,6 +880,8 @@ function agregarDetalle2(cantidad, cantidadpresentacion, descripcion_detalle, id
     stock_sacos, precio_sacos, stock_paquete, precio_paquete, descripcion_detalle, stocksucursal, pv) {
     var precioventasucursalr = pv;
     if (idarticulo != "") {
+        var idsucursal_sel = $("#idsucursal_modal").val();
+        var nombre_sucursal_sel = $("#idsucursal_modal option:selected").text();
         var subtotal = cantidad * precio_venta;
         var fila = '<tr class="filas" id="fila' + cont + '">' +
             '<td><button type="button" class="btn btn-danger" onclick="eliminarDetalle(' + cont + ')">X</button></td>' +

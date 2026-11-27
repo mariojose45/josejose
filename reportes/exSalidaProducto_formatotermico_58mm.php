@@ -41,6 +41,8 @@ $pdf->SetX($MARGEN);
 $pdf->Cell($UTIL, 4, "Salida No: " . $reg->idtraladosucursal, 0, 1, 'C');
 $pdf->SetX($MARGEN);
 $pdf->Cell($UTIL, 4, "Fecha: " . $reg->fecha, 0, 1, 'C');
+$pdf->SetX($MARGEN);
+$pdf->Cell($UTIL, 4, "Usuario Creacion: " . $reg->usuario, 0, 1, 'C');
 
 $pdf->Ln(1);
 $pdf->SetX($MARGEN);

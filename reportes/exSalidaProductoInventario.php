@@ -1,292 +1,147 @@
 <?php
-// Activamos el almacenamiento en el buffer
 ob_start();
-require_once __DIR__ . '/../config/SessionControl.php'; // ✅ esto controla el inicio y expiración de sesión
+require_once __DIR__ . '/../config/SessionControl.php';
 
-if (!isset($_SESSION["nombre"])) {
-    echo 'Debe ingresar al sistema correctamente para visualizar el reporte';
-} else {
+if (!isset($_SESSION["nombre"])) exit("Debe iniciar sesión");
+if ($_SESSION["salidaproducto"] != 1) exit("Sin permisos");
 
-    if ($_SESSION['salidaproducto'] == 1) {
-        // Incluimos el archivo Factura.php 
-        require('FormatoMuchoshojas.php');
+require('FormatoMuchoshojasBlanco.php');
+require_once "../modelos/Salidas_inventario.php";
 
-        // Establecemos los datos de la empresa 
-        include 'empresa.php';
+$salida = new Salidas_inventario();
+$id = $_GET["id"];
 
-        // Incluimos la clase Venta
-        require_once "../modelos/Salidas_inventario.php";
-        $salidaprosucursal = new Salidas_inventario();
+$rspta = $salida->salidaprosucursalcabecera($id);
+$reg = $rspta->fetch_object();
 
+$pdf = new PDF_Invoice('P', 'mm', 'A4');
+$pdf->AddPage();
 
-        $rsptav = $salidaprosucursal->salidaprosucursalcabecera($_GET["id"]);
-        //Recorremos todos los valores obtenidos
-        $regv = $rsptav->fetch_object();
+$y = 10;
 
-        // Establecemos la configuración de la factura
-        $pdf = new PDF_Invoice('P', 'mm', 'A4');
-        $pageCount = 0;
-        $pdf->AddPage();
-        $pageCount++;
+/* ===========================================================
+   FUNCIÓN: CABECERA (SE REPITE EN CADA PÁGINA)
+=========================================================== */
+function imprimirCabecera($pdf, $reg)
+{
+    global $y;
 
-        // Función para imprimir la cabecera
-        function imprimirCabecera($pdf, $regv)
-        {
-            $pdf->fact_dev(utf8_decode($regv->tipo_operacion . ": " . $regv->idventa_salida), "");
-            $pdf->temporaire("");
-            $pdf->addDate2("", " ", " ", " ", $regv->fecha);
-            $pdf->SetXY(110, 1);
-            $pdf->Multicell(100, 4, utf8_decode("AJUSTE DE INVENTARIO"), 0, "C");
+    $pdf->SetFont('Arial', 'B', 14);
+    $pdf->SetXY(10, $y);
+    $pdf->Cell(190, 8, utf8_decode("AJUSTE DE INVENTARIO - SUCURSAL"), 0, 1, "C");
 
-            //$pdf->Rect(10,43, 100, 4, 'F'); //Rectángulo relleno y con liena
-            $url = '../files/articulos/';
-            $color_r_texto = 0;
-            $color_g_texto = 0;
-            $color_b_texto = 0;
+    $pdf->SetFont('Arial', '', 10);
+    $pdf->SetXY(10, $y + 10);
+    $pdf->Cell(190, 6, utf8_decode("Ajuste No: " . $reg->idventa_salida), 0, 1, "C");
 
-            $color_r = 171;
-            $color_g = 195;
-            $color_b = 220;
-            if ($regv->estado == 'Anulado') {
-                # code...
-                $pdf->Image($anulado, 50, 100, 100, 25);
-            }
+    $pdf->SetXY(10, $y + 16);
+    $pdf->Cell(190, 6, "Fecha: " . $reg->fecha, 0, 1, "C");
+    $pdf->SetXY(10, $y + 21);
+    $pdf->Cell(190, 6, utf8_decode("Usuario Creacion: " . $reg->user_creacion), 0, 1, "C");
 
-            // Asumiendo que $regv->sucursal_imagen es la imagen obtenida
-            $imagePath = $url . $regv->sucursal_imagen;
-
-            // Validar si la imagen está vacía o es igual a "0"
-            if (empty($regv->sucursal_imagen) || $regv->sucursal_imagen == '0') {
-                // Usar una ruta alternativa
-                $imagePath = $url . '1590204245.jpg';
-            }
-
-            $pdf->SetXY(30, 209);
-            $pdf->Image($imagePath, 10, 3, 40, 25);
-            $pdf->SetFont('Arial', '', 10);
-            $pdf->SetXY(50, 5);
-            $pdf->Multicell(70, 4, utf8_decode($regv->sucursal_nombre), 0, "C");
-            $pdf->SetXY(50, 14);
-            $pdf->Multicell(70, 4, utf8_decode($regv->nombre_fel), 0, "C");
-            $pdf->SetXY(50, 22);
-            $pdf->Cell(70, 4, "Nit: " . $regv->sucursal_nit, 0, 0, "C");
-            $pdf->SetXY(50, 25);
-            $pdf->Multicell(70, 4, "Direc: " . $regv->sucursal_direccion, 0, "C");
-            $pdf->SetXY(10, 34);
-            $pdf->Multicell(190, 4, "Tels: " . $regv->sucursal_telefono . "  Email: " . $regv->sucursal_email . "  User Creacion: " . $regv->user_creacion, 0, "C");
-            $pdf->Ln(1);
-            $pdf->SetX(10);
-            $pdf->Cell(190, 5, "", "B", 0, "C");
-            $pdf->Ln(5);
-            $pdf->SetX(10);
-            $pdf->Cell(190, 5, "", "B", 0, "C");
-
-            $pdf->addRectangulo1();
-
-            $pdf->SetFont('Arial', 'B', 8);
-            $pdf->SetXY(10, 39);
-            $pdf->Cell(190, 4, utf8_decode("Usuario Asignado: " . $regv->usuario), 0, "L");
-            $pdf->SetXY(10, 50);
-            $pdf->Cell(190, 4, utf8_decode("Desc Salida: " . $regv->observacion_credito), 0, "L");
-            $pdf->SetFont('Arial', 'B', 10);
-
-            $pdf->SetXY(10, 57);
-            $pdf->SetTextColor($color_r_texto, $color_g_texto, $color_b_texto);
-            $pdf->SetFillColor($color_r, $color_g, $color_b);
-            $pdf->Cell(190, 3.5, ".::DATOS DE PRODUCTOS::.", 1, 0, 'C', 1);
-            $pdf->SetTextColor(0, 0, 0);
-            $pdf->SetXY(10, 63);
-
-            $pdf->SetFillColor($color_r, $color_g, $color_b);
-            $pdf->Cell(190, 5.3, " ", 1, 0, 'C', 1);
-            $pdf->SetTextColor($color_r_texto, $color_g_texto, $color_b_texto);
-            $pdf->SetFont('Arial', '', 8);
-            //Establecemos las columnas que va a tener la sección donde mostramos los detalles de la venta
-            $cols = array(
-                "CANT" => 20,
-                "DESCRIPCION" => 110,
-                "CODIGO" => 20,
-                "PRESEN" => 20,
-                "TCANTIDAD" => 20
-            );
-            $pdf->addCols($cols);
-            $cols = array(
-                "CANT" => "C",
-                "DESCRIPCION" => "L",
-                "CODIGO" => "C",
-                "TCANTIDAD" => "R"
-            );
-            $pdf->addLineFormat($cols);
-            $pdf->addLineFormat($cols);
-        }
-
-        // Función para imprimir el footer
-        function imprimirFooter($pdf, $regv)
-        {
-            require_once "num2letras.php";
-            //$V=new EnLetras();  
-            //$con_letra=strtoupper($V->ValorEnLetras($regv->total_venta,"QUETZALEZ"));
-            $conletras = $regv->total_venta;
-            $conletrasresultado = num2letras($conletras);
-            $pdf->addCadreTVAs("---" . $conletrasresultado, "QUETZALEZ");
-            $pdf->addTVAs($regv->impuesto, $regv->total_venta, "Q ");
-            $pdf->addCadreEurosFrancs("" . " ");
-
-
-            $pdf->SetXY(10, 250);
-            $pdf->Cell(190, 4, utf8_decode("Le atendio: " . $regv->user_creacion), 0, 0, "C");
-
-            $pdf->SetFont('Arial', '', 8);
-            $pdf->Ln(8);
-            $pdf->SetX(10);
-            $pdf->Cell(190, 4, utf8_decode($regv->empresadesarrollo), 0, 0, "C");
-            $pdf->Ln(5);
-            $pdf->SetX(10);
-            $pdf->SetTextColor(0, 0, 0);
-            $pdf->SetFillColor($color_r, $color_g, $color_b);
-            $pdf->Cell(190, 5, ".::ULTIMA LINEA::.", 1, 0, 'C', 1);
-            $pdf->SetTextColor(0, 0, 0);
-        }
-
-        $pdf->fact_dev(utf8_decode($regv->tipo_operacion . ": " . $regv->idventa_salida), "");
-        $pdf->temporaire("");
-        $pdf->addDate2("", " ", " ", " ", $regv->fecha);
-        $pdf->SetXY(110, 1);
-        $pdf->Multicell(100, 4, utf8_decode("AJUSTE DE INVENTARIO"), 0, "C");
-
-        //$pdf->Rect(10,43, 100, 4, 'F'); //Rectángulo relleno y con liena
-        $url = '../files/articulos/';
-        $color_r_texto = 0;
-        $color_g_texto = 0;
-        $color_b_texto = 0;
-
-        $color_r = 171;
-        $color_g = 195;
-        $color_b = 220;
-        if ($regv->estado == 'Anulado') {
-            # code...
-            $pdf->Image($anulado, 50, 100, 100, 25);
-        }
-        $pdf->SetXY(30, 209);
-        $pdf->Image($url . $regv->sucursal_imagen, 10, 3, 40, 25);
-        $pdf->SetFont('Arial', '', 10);
-        $pdf->SetXY(50, 5);
-        $pdf->Multicell(70, 4, utf8_decode($regv->sucursal_nombre), 0, "C");
-        $pdf->SetXY(50, 14);
-        $pdf->Multicell(70, 4, utf8_decode($regv->nombre_fel), 0, "C");
-        $pdf->SetXY(50, 22);
-        $pdf->Cell(70, 4, "Nit: " . $regv->sucursal_nit, 0, 0, "C");
-        $pdf->SetXY(50, 25);
-        $pdf->Multicell(70, 4, "Direc: " . $regv->sucursal_direccion, 0, "C");
-        $pdf->SetXY(10, 34);
-        $pdf->Multicell(190, 4, "Tels: " . $regv->sucursal_telefono . "  Email: " . $regv->sucursal_email . "  User Creacion: " . $regv->user_creacion, 0, "C");
-        $pdf->Ln(1);
-        $pdf->SetX(10);
-        $pdf->Cell(190, 5, "", "B", 0, "C");
-        $pdf->Ln(5);
-        $pdf->SetX(10);
-        $pdf->Cell(190, 5, "", "B", 0, "C");
-
-        $pdf->addRectangulo1();
-        $pdf->SetFont('Arial', 'B', 8);
-        $pdf->SetXY(10, 39);
-        $pdf->Cell(190, 4, utf8_decode("Usuario Asignado: " . $regv->usuario), 0, "L");
-        $pdf->SetXY(10, 50);
-        $pdf->Cell(190, 4, utf8_decode("Desc Salida: " . $regv->observacion_credito), 0, "L");
-        $pdf->SetFont('Arial', 'B', 10);
-
-        $pdf->SetXY(10, 57);
-        $pdf->SetTextColor($color_r_texto, $color_g_texto, $color_b_texto);
-        $pdf->SetFillColor($color_r, $color_g, $color_b);
-        $pdf->Cell(190, 3.5, ".::DATOS DE PRODUCTOS::.", 1, 0, 'C', 1);
-        $pdf->SetTextColor(0, 0, 0);
-        $pdf->SetXY(10, 63);
-
-        $pdf->SetFillColor($color_r, $color_g, $color_b);
-        $pdf->Cell(190, 5.3, " ", 1, 0, 'C', 1);
-        $pdf->SetTextColor($color_r_texto, $color_g_texto, $color_b_texto);
-        $pdf->SetFont('Arial', '', 8);
-        //Establecemos las columnas que va a tener la sección donde mostramos los detalles de la venta
-        $cols = array(
-            "CANT" => 20,
-            "DESCRIPCION" => 110,
-            "CODIGO" => 20,
-            "PRESEN" => 20,
-            "TCANTIDAD" => 20
-        );
-        $pdf->addCols($cols);
-        $cols = array(
-            "CANT" => "C",
-            "DESCRIPCION" => "L",
-            "CODIGO" => "C",
-            "PRESEN" => "C",
-            "TCANTIDAD" => "R"
-        );
-        $pdf->addLineFormat($cols);
-        $pdf->addLineFormat($cols);
-        // Espacio disponible en la página
-        $espacioDisponible = 295;
-        // Altura del footer
-        $alturaFooter = 60;
-
-        $y = 71;
-
-
-        $pdf->SetTextColor(0, 0, 0);
-        // Obtenemos todos los detalles de la venta actual
-        $rsptad = $salidaprosucursal->salidaprosucursaltadetalle($_GET["id"]);
-        $cantidad = 0;
-        while ($regd = $rsptad->fetch_object()) {
-            setlocale(LC_MONETARY, "en_US");
-
-            if ($y + $alturaFooter > $espacioDisponible) {
-                // Agrega una nueva página y vuelve a imprimir la cabecera
-                $pdf->AddPage();
-                $pageCount++;
-                imprimirCabecera($pdf, $regv);
-                $y = 75; // Reinicia la posición y
-            }
-            $line = array(
-                "CANT" => "$regd->cantidad",
-                "DESCRIPCION" => utf8_decode("$regd->articulo" . "  " . "$regd->descripcion_detalle"),
-                "CODIGO" => "$regd->codigo",
-                "PRESEN" => "$regd->presen",
-                "TCANTIDAD" =>  "$regd->totalcantidadpresentacion"
-            );
-            $size = $pdf->addLine($y, $line);
-            $y   += $size + 2;
-
-            $cantidad += $regd->cantidad;
-        }
-
-
-        require_once "num2letras.php";
-        //$V=new EnLetras();  
-        //$con_letra=strtoupper($V->ValorEnLetras($regv->total_venta,"QUETZALEZ"));
-
-
-
-        $pdf->SetXY(10, 230);
-        $pdf->Cell(10, 10, "T/" . $cantidad, 0);
-        $pdf->SetXY(10, 250);
-        $pdf->Cell(190, 4, utf8_decode("Le atendio: " . $regv->user_creacion), 0, 0, "C");
-
-
-        $pdf->SetFont('Arial', '', 8);
-
-
-        $pdf->Ln(8);
-        $pdf->SetX(10);
-        $pdf->Cell(190, 4, utf8_decode($regv->empresadesarrollo), 0, 0, "C");
-
-        $pdf->Ln(5);
-        $pdf->SetX(10);
-        $pdf->SetTextColor(0, 0, 0);
-        $pdf->SetFillColor($color_r, $color_g, $color_b);
-        $pdf->Cell(190, 5, ".::ULTIMA LINEA::.", 1, 0, 'C', 1);
-        $pdf->SetTextColor(0, 0, 0);
-        $pdf->Output('Salida Productos ' . $regv->idventa_salida . ".pdf", 'I');
-    } else {
-        echo 'No tiene permiso para visualizar el reporte';
+    // Logo
+    $logo = "../files/articulos/" . $reg->sucursal_imagen;
+    if (empty($reg->sucursal_imagen) || $reg->sucursal_imagen == "0" || !file_exists($logo)) {
+        $logo = "../files/articulos/1590204245.jpg";
     }
+    $pdf->Image($logo, 15, 10, 30);
+
+    // Datos sucursal
+    $pdf->SetFont('Arial', '', 9);
+    $pdf->SetXY(50, 32);
+    $pdf->MultiCell(
+        150,
+        5,
+        utf8_decode(
+            $reg->sucursal_nombre . "\n" .
+                "Nit: " . $reg->sucursal_nit . "\n" .
+                "Dirección: " . $reg->sucursal_direccion . "\n" .
+                "Tel: " . $reg->sucursal_telefono . "    " . $reg->sucursal_email
+        ),
+        0,
+        "L"
+    );
+
+    $pdf->Ln(4);
+    $pdf->SetX(10);
+    $pdf->Cell(190, 0, "", "B", 1);
+
+    // Segunda sección
+    $pdf->Ln(3);
+    $pdf->SetFont('Arial', '', 10);
+    $pdf->Cell(190, 5, utf8_decode("Usuario Asignado: " . $reg->usuario), 0, 1);
+    $pdf->Cell(190, 5, utf8_decode("Descripción: " . $reg->observacion_credito), 0, 1);
+
+    $pdf->Ln(3);
+    $pdf->SetFont('Arial', 'B', 10);
+    $pdf->Cell(190, 7, "DATOS DE PRODUCTOS", 0, 1, "C");
+
+    $pdf->SetFont('Arial', 'B', 9);
+
+    $pdf->Cell(20, 7, "CANT", 1, 0, 'C');
+    $pdf->Cell(25, 7, "CODIGO", 1, 0, 'C');
+    $pdf->Cell(85, 7, "DESCRIPCION", 1, 0, 'C');
+    $pdf->Cell(25, 7, "OPERACION", 1, 0, 'C');
+    $pdf->Cell(35, 7, "SUCURSAL", 1, 1, 'C');
 }
+
+/* ===========================================================
+   IMPRIMIR PRIMERA CABECERA
+=========================================================== */
+imprimirCabecera($pdf, $reg);
+
+/* ===========================================================
+   DETALLES CON CONTROL DE SALTO DE PÁGINA
+=========================================================== */
+
+$y = $pdf->GetY();
+$rsptad = $salida->salidaprosucursaltadetalle($id);
+$totalCant = 0;
+
+while ($d = $rsptad->fetch_object()) {
+
+    // Validar espacio restante antes de agregar otra línea
+    if ($pdf->GetY() > 240) {
+        $pdf->AddPage();
+        $y = 10;
+        imprimirCabecera($pdf, $reg);
+    }
+
+    $pdf->SetFont('Arial', '', 8);
+
+    $tipo_op = !empty($d->tipo_operacion_detalle) ? $d->tipo_operacion_detalle : "Salida";
+    $sucursal_det = !empty($d->sucursal_detalle) ? $d->sucursal_detalle : $reg->sucursal_nombre;
+
+    $pdf->Cell(20, 6, number_format($d->cantidad, 2), 1, 0, 'C');
+    $pdf->Cell(25, 6, $d->codigo, 1, 0, 'C');
+    $pdf->Cell(85, 6, utf8_decode($d->articulo . " " . $d->presen . " " . $d->descripcion_detalle), 1, 0, 'L');
+    $pdf->Cell(25, 6, utf8_decode($tipo_op), 1, 0, 'C');
+    $pdf->Cell(35, 6, utf8_decode($sucursal_det), 1, 1, 'C');
+
+    $totalCant += $d->cantidad;
+}
+
+/* ===========================================================
+   FOOTER SIEMPRE DINÁMICO DEBAJO DE LA TABLA
+=========================================================== */
+$pdf->Ln(5);
+
+$pdf->SetFont('Arial', 'B', 10);
+$pdf->Cell(190, 6, "Total Cantidad: " . number_format($totalCant, 2), 0, 1, "R");
+
+$pdf->Ln(10);
+$pdf->SetFont('Arial', '', 10);
+$pdf->Cell(190, 8, "Firma Salida: ___________________________", 0, 1);
+$pdf->Cell(190, 8, "Firma Recibido: ___________________________", 0, 1);
+
+$pdf->Ln(10);
+$pdf->SetFont('Arial', 'I', 9);
+$pdf->Cell(190, 6, utf8_decode($reg->empresadesarrollo), 0, 1, "C");
+
+$pdf->Ln(5);
+$pdf->SetFont('Arial', 'B', 9);
+$pdf->Cell(190, 8, ".:: ULTIMA LINEA ::.", 1, 1, "C");
+
+$pdf->Output("Salida_Inventario_" . $reg->idventa_salida . ".pdf", "I");
+
+ob_end_flush();

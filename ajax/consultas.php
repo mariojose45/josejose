@@ -637,10 +637,11 @@ switch ($_GET["op"]) {
     case 'rptarticulosvendidosxcliente':
         $fecha_inicio = $_REQUEST["fecha_inicio"];
         $fecha_fin = $_REQUEST["fecha_fin"];
-        $idsucursal = $_REQUEST["idsucursal"];
+        $idsucursal = isset($_REQUEST["idsucursal"]) ? $_REQUEST["idsucursal"] : "TODOS";
+        $idcliente = isset($_REQUEST["idcliente"]) ? $_REQUEST["idcliente"] : "";
 
 
-        $rspta = $consulta->rptarticulosvendidosxcliente($fecha_inicio, $fecha_fin, $idsucursal);
+        $rspta = $consulta->rptarticulosvendidosxcliente($fecha_inicio, $fecha_fin, $idsucursal, $idcliente);
         //Vamos a declarar un array
         $data = array();
 
@@ -650,7 +651,8 @@ switch ($_GET["op"]) {
                 "1" => utf8_encode($reg->codigo),
                 "2" => utf8_encode($reg->articulo),
                 "3" => $reg->cant,
-                "4" => utf8_encode($reg->cliente)
+                "4" => number_format($reg->total_venta, 2, '.', ''),
+                "5" => utf8_encode($reg->cliente)
             );
         }
         $results = array(
@@ -663,15 +665,42 @@ switch ($_GET["op"]) {
 
         break;
 
+    case 'rptventasagrupadasxcliente':
+        $fecha_inicio = $_REQUEST["fecha_inicio"];
+        $fecha_fin = $_REQUEST["fecha_fin"];
+        $idsucursal = isset($_REQUEST["idsucursal"]) ? $_REQUEST["idsucursal"] : "TODOS";
+        $idcliente = isset($_REQUEST["idcliente"]) ? $_REQUEST["idcliente"] : "";
+
+        $rspta = $consulta->rptventasagrupadasxcliente($fecha_inicio, $fecha_fin, $idsucursal, $idcliente);
+        $data = array();
+
+        while ($reg = $rspta->fetch_object()) {
+            $data[] = array(
+                "0" => utf8_encode($reg->cliente),
+                "1" => $reg->total_productos,
+                "2" => number_format($reg->total_cantidad, 2, '.', ''),
+                "3" => number_format($reg->total_venta, 2, '.', '')
+            );
+        }
+        $results = array(
+            "sEcho" => 1,
+            "iTotalRecords" => count($data),
+            "iTotalDisplayRecords" => count($data),
+            "aaData" => $data
+        );
+        echo json_encode($results);
+        break;
+
 
 
     case 'rptarticulosvendidosxproveedor':
         $fecha_inicio = $_REQUEST["fecha_inicio"];
         $fecha_fin = $_REQUEST["fecha_fin"];
-        $idsucursal = $_REQUEST["idsucursal"];
+        $idsucursal = isset($_REQUEST["idsucursal"]) ? $_REQUEST["idsucursal"] : "TODOS";
+        $idproveedor = isset($_REQUEST["idproveedor"]) ? $_REQUEST["idproveedor"] : "";
 
 
-        $rspta = $consulta->rptarticulosvendidosxproveedor($fecha_inicio, $fecha_fin, $idsucursal);
+        $rspta = $consulta->rptarticulosvendidosxproveedor($fecha_inicio, $fecha_fin, $idsucursal, $idproveedor);
         //Vamos a declarar un array
         $data = array();
 
@@ -681,7 +710,8 @@ switch ($_GET["op"]) {
                 "1" => utf8_encode($reg->codigo),
                 "2" => utf8_encode($reg->articulo),
                 "3" => $reg->cant,
-                "4" => utf8_encode($reg->cliente)
+                "4" => number_format($reg->total_compra, 2, '.', ''),
+                "5" => utf8_encode($reg->cliente)
             );
         }
         $results = array(
@@ -692,6 +722,39 @@ switch ($_GET["op"]) {
         );
         echo json_encode($results);
 
+        break;
+
+    case 'rptcomprasagrupadasxproveedor':
+        $fecha_inicio = $_REQUEST["fecha_inicio"];
+        $fecha_fin = $_REQUEST["fecha_fin"];
+        $idsucursal = isset($_REQUEST["idsucursal"]) ? $_REQUEST["idsucursal"] : "TODOS";
+        $idproveedor = isset($_REQUEST["idproveedor"]) ? $_REQUEST["idproveedor"] : "";
+
+        $rspta = $consulta->rptcomprasagrupadasxproveedor($fecha_inicio, $fecha_fin, $idsucursal, $idproveedor);
+        $data = array();
+
+        while ($reg = $rspta->fetch_object()) {
+            $data[] = array(
+                "0" => utf8_encode($reg->proveedor),
+                "1" => $reg->total_productos,
+                "2" => number_format($reg->total_cantidad, 2, '.', ''),
+                "3" => number_format($reg->total_compra, 2, '.', '')
+            );
+        }
+        $results = array(
+            "sEcho" => 1,
+            "iTotalRecords" => count($data),
+            "iTotalDisplayRecords" => count($data),
+            "aaData" => $data
+        );
+        echo json_encode($results);
+        break;
+
+    case 'selectProveedor':
+        $rspta = $consulta->selectProveedor();
+        while ($reg = $rspta->fetch_object()) {
+            echo '<option value=' . $reg->idpersona . '>' . $reg->nombre . '--' . $reg->direccion . '--' . $reg->num_documento . '</option>';
+        }
         break;
 
 

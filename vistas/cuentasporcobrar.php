@@ -66,6 +66,7 @@ if (!isset($_SESSION["nombre"])) {
                       <th>Fecha Fac</th>
                       <th>Total Venta</th>
                       <th>Abono</th>
+                      <th>NC</th>
                       <th>Saldo Venta</th>
                       <th># Pagos</th>
                       <th># Abonos</th>
@@ -74,6 +75,7 @@ if (!isset($_SESSION["nombre"])) {
                     <tbody>
                     </tbody>
                     <tfoot>
+                      <th></th>
                       <th></th>
                       <th></th>
                       <th></th>

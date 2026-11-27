@@ -168,7 +168,13 @@ class Cuentasporcobrar
                 v.recibo_caja_numero,
                 (SELECT COUNT(c.idcta_cobrar) FROM cta_cobrar c WHERE c.idventa=v.idventa AND c.condicion=1 LIMIT 1) AS numerodeabonos,
                 u.nombre as usuario_creacion,
-                s.nombre as sucursal
+                s.nombre as sucursal,
+                IFNULL((
+                    SELECT SUM(nc.total_venta)
+                    FROM nota_credito nc
+                    WHERE nc.idventa = v.idventa
+                    AND nc.estado = 'Aceptado'
+                ), 0) AS notasCredito     
                 FROM venta v 
                 INNER JOIN persona p  ON v.idcliente=p.idpersona 
                 inner join usuario u on u.idusuario=v.idusuario

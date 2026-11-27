@@ -102,7 +102,8 @@ if (!isset($_SESSION["nombre"])) {
                 $rspta = $salidaprosucursal->selectSucursal();
 
                 while ($reg = $rspta->fetch_object()) {
-                    echo '<option value=' . $reg->idsucursal . '>' . $reg->nombre . ' ' . $reg->direccion . '</option>';
+                    $selected = ($reg->idsucursal == $_SESSION["idsucursal"]) ? "selected" : "";
+                    echo '<option value="' . $reg->idsucursal . '" ' . $selected . '>' . $reg->nombre . ' ' . $reg->direccion . '</option>';
                 }
                 break;
 
@@ -118,7 +119,8 @@ if (!isset($_SESSION["nombre"])) {
                 require_once "../modelos/Articulo.php";
                 $articulo = new Articulo();
 
-                $rspta = $articulo->listarActivosVentatraslado();
+                $idsucursal_filtro = (isset($_GET["idsucursal"]) && !empty($_GET["idsucursal"])) ? limpiarCadena($_GET["idsucursal"]) : $_SESSION["idsucursal"];
+                $rspta = $articulo->listarActivosVentatrasladoxSucursal($idsucursal_filtro);
                 //Vamos a declarar un array
                 $data = array();
 

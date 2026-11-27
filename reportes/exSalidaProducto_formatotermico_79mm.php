@@ -36,6 +36,8 @@ function imprimirCabecera($pdf, $reg)
 
     $pdf->SetXY(10, $y + 16);
     $pdf->Cell(190, 6, "Fecha: " . $reg->fecha, 0, 1, "C");
+    $pdf->SetXY(10, $y + 21);
+    $pdf->Cell(190, 6, "Usuario Creacion: " . $reg->usuario, 0, 1, "C");
 
     // Logo
     $logo = "../files/articulos/" . $reg->sucursal_imagen;
@@ -69,7 +71,7 @@ function imprimirCabecera($pdf, $reg)
     $pdf->SetFont('Arial', '', 10);
     $pdf->Cell(190, 5, "Sucursal Origen: " . $reg->nombresucursalorigen, 0, 1);
     $pdf->Cell(190, 5, "Sucursal Destino: " . $reg->nombresucursaldestino, 0, 1);
-    $pdf->Cell(190, 5, "Descripción: " . $reg->descripcion_salida_producto, 0, 1);
+    $pdf->Cell(190, 5, utf8_decode("Descripción: ") . utf8_decode($reg->descripcion_salida_producto), 0, 1);
 
     $pdf->Ln(3);
     $pdf->SetFont('Arial', 'B', 10);

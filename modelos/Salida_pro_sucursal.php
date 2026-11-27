@@ -33,9 +33,9 @@ class Salidaprosucursal
         $nombreUser = $resUser ? $resUser["nombre"] : 'Sistema';
 
         $sql = "INSERT INTO traslado_sucursal (idsucursaldestino,idusuario,idsucursalorigen,fecha_hora,descripcion_salida_producto,
-        estado,total_venta)
+        estado,total_venta,fecha_creacion)
         VALUES ('$idsucursal','$idusuario','$idsucursalorigen','$fecha_hora','$descripcion_salida_producto',
-        'PRODUCTO INGRESADO A SUCURSAL','$total_venta_r')";
+        'PRODUCTO INGRESADO A SUCURSAL','$total_venta_r','$fechaHora')";
         //return ejecutarConsulta($sql);
         $idtraladosucursalnew = ejecutarConsulta_retornarID($sql);
 
@@ -545,7 +545,7 @@ class Salidaprosucursal
                 u.nombre as usuario,
                 ts.idsucursalorigen,
                 (select s1.nombre from sucursal s1 where s1.idsucursal=ts.idsucursalorigen limit 0,1 ) as nombresucursalorigen,
-                DATE(ts.fecha_hora) as fecha,
+                DATE_FORMAT(ts.fecha_creacion, '%d/%m/%Y %H:%i:%s') AS fecha,
                 ts.estado,
                 ts.total_venta,
                 ts.descripcion_salida_producto,

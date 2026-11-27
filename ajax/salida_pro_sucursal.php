@@ -93,10 +93,8 @@ if (!isset($_SESSION["nombre"])) {
                         "0" => (($reg->estado == 'PRODUCTO INGRESADO A SUCURSAL') ?
                             ' <button class="btn btn-danger" onclick="anular(' . $reg->idtraladosucursal . ')"><i class="fa fa-close"></i></button>' .
                             ' <button class="btn btn-warning" onclick="mostrar(' . $reg->idtraladosucursal . ')"><i class="fa fa-pencil"></i></button>' .
-                            '<a target="_blank" href="' . $url . $reg->idtraladosucursal . '"> <button class="btn btn-info"><i class="fa fa-print"></i></button></a>' .
                             '<a target="_blank" title="Imprimir a 79mm" href="' . $url2 . $reg->idtraladosucursal . '"> <button class="btn btn-info"><i class="fa fa-print"></i></button></a>' .
                             '<a target="_blank" title="Imprimir a 58mm" href="' . $url3 . $reg->idtraladosucursal . '"> <button class="btn btn-info"><i class="fa fa-print"></i></button></a>' :
-                            '<a target="_blank" href="' . $url . $reg->idtraladosucursal . '"> <button class="btn btn-info"><i class="fa fa-print"></i></button></a>' .
                             '<a target="_blank" title="Imprimir a 79mm" href="' . $url2 . $reg->idtraladosucursal . '"> <button class="btn btn-info"><i class="fa fa-print"></i></button></a>' .
                             '<a target="_blank" title="Imprimir a 58mm" href="' . $url3 . $reg->idtraladosucursal . '"> <button class="btn btn-info"><i class="fa fa-print"></i></button></a>'),
                         "1" => $reg->idtraladosucursal,

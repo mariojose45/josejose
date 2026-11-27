@@ -1248,12 +1248,13 @@ class Venta
             $corre = $correlativo["num_nc"];
 
             $sql = "INSERT INTO nota_credito (idcliente,idusuario,idsucursal,tipo_comprobante,num_comprobante,fecha_hora,total_venta,estado,cefectivo,rescambio,forma_pago,total_ventades,
-            tipo_pagoBacVisaNet,opcionesAdicionales,valor_tarjeta,ccredito,observacion_credito,ctarjeta,ctransferencia,fecha_creacion,autorizacionEcoFactura_venta,serie_comprobante_venta,numero_ecoFactura_venta,fecha_hora_nc,motivo_nc,idventa)
+            tipo_pagoBacVisaNet,opcionesAdicionales,valor_tarjeta,ccredito,observacion_credito,ctarjeta,ctransferencia,
+            fecha_creacion,autorizacionEcoFactura_venta,serie_comprobante_venta,numero_ecoFactura_venta,fecha_hora_nc,motivo_nc,idventa)
             VALUES ('$residcliente','$idusuario','" . $_SESSION["idsucursal"] . "','$tipo_comprobante','$corre','$fecha_hora','$total_venta','Aceptado','$cefectivo','$rescambio','$forma_pago','$total_ventades',
             '$tipo_pagoBacVisaNet','$opcionesAdicionales','$valor_tarjeta','$ccredito','$observacion_credito','$ctarjeta','$ctransferencia','$fechaHora','$autorizacionEcoFactura_venta','$serie_comprobante_venta','$numero_ecoFactura_venta','$fecha_hora_nc','$motivo_nc','$idventa')";
             $idventanew = ejecutarConsulta_retornarID($sql);
 
-            $sqlnc = "UPDATE venta SET idnota_credito='$idventanew',notacredito='SI' WHERE idventa='$idventa' ";
+            $sqlnc = "UPDATE venta SET idnota_credito='$idventanew',notacredito='SI', saldo_venta=saldo_venta-total_venta WHERE idventa='$idventa' ";
             ejecutarConsulta($sqlnc);
 
 
@@ -1433,7 +1434,7 @@ class Venta
                             '$fecha_hora_nc','$motivo_nc','$idventa')";
                 $idventanew = ejecutarConsulta_retornarID($sql);
 
-                $sqlnc = "UPDATE venta SET idnota_credito='$idventanew',notacredito='SI' WHERE idventa='$idventa' ";
+                $sqlnc = "UPDATE venta SET idnota_credito='$idventanew',notacredito='SI', saldo_venta=saldo_venta-total_venta WHERE idventa='$idventa' ";
                 ejecutarConsulta($sqlnc);
 
                 ////FIN GUARDAR NC

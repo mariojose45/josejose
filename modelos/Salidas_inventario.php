@@ -45,32 +45,39 @@ class Salidas_inventario
                 $totalcantidadpresentacion = $articulos['totalcantidadpresentacion'][$i];
                 $presentacion = $articulos['presentacion'][$i];
                 $descripcion_detalle = $articulos['descripcion_detalle'][$i];
+                $tipo_op_detalle = isset($articulos['tipo_operacion'][$i]) && !empty($articulos['tipo_operacion'][$i]) ? $articulos['tipo_operacion'][$i] : $tipo_operacion;
+                $idsucursal_actual = isset($articulos['idsucursal'][$i]) && !empty($articulos['idsucursal'][$i]) ? $articulos['idsucursal'][$i] : $_SESSION["idsucursal"];
 
                 $sql_detalle = "INSERT INTO detalle_venta_salida(idventa_salida,idarticulo,cantidad,descripcion_detalle,cantidadpresentacion,totalcantidadpresentacion,
-                presen) 
+                presen,tipo_operacion,idsucursal) 
                 VALUES ('$idtraladosucursalnew','$idarticulo','$cantidad','$descripcion_detalle','$cantidadpresentacion','$totalcantidadpresentacion',
-                '$presentacion')";
-                ejecutarConsulta($sql_detalle);
+                '$presentacion','$tipo_op_detalle','$idsucursal_actual')";
+                if (!ejecutarConsulta($sql_detalle)) {
+                    $sql_detalle_fallback = "INSERT INTO detalle_venta_salida(idventa_salida,idarticulo,cantidad,descripcion_detalle,cantidadpresentacion,totalcantidadpresentacion,
+                    presen) 
+                    VALUES ('$idtraladosucursalnew','$idarticulo','$cantidad','$descripcion_detalle','$cantidadpresentacion','$totalcantidadpresentacion',
+                    '$presentacion')";
+                    ejecutarConsulta($sql_detalle_fallback);
+                }
 
                 $sql_detalleoperaciones = "INSERT INTO operaciones_compras_ventas(idventa_salida,
                 cantidad_ventas_salidas,fecha_horaCreacion,idarticulo,idusuario,idsucursal,nota) 
                 VALUES ('$idtraladosucursalnew','$totalcantidadpresentacion','$fechaHora',
-                '$idarticulo','" . $_SESSION["idusuario"] . "','" . $_SESSION["idsucursal"] . "','Ajuste Inv - $tipo_operacion')";
+                '$idarticulo','" . $_SESSION["idusuario"] . "','$idsucursal_actual','Ajuste Inv - $tipo_op_detalle')";
                 ejecutarConsulta($sql_detalleoperaciones);
                 //print_r($sql_detalleoperaciones);
 
                 // Obtener stock y precio anterior
-                $idsucursal_actual = $_SESSION["idsucursal"];
                 $sqlArticulo1 = "SELECT precio_compra, stocksucursal FROM articuloxsucursal 
                 WHERE idarticulo='$idarticulo' AND idsucursal='$idsucursal_actual'";
                 $Articulo1 = ejecutarConsultaSimpleFila($sqlArticulo1);
                 $stocksucursal_anterior = $Articulo1 ? $Articulo1["stocksucursal"] : 0;
                 $precio_compra = $Articulo1 ? $Articulo1["precio_compra"] : 0;
 
-                if ($tipo_operacion == 'Salida') {
+                if ($tipo_op_detalle == 'Salida') {
                     $sqlArticuloStock = "UPDATE articuloxsucursal SET 
                     stocksucursal = stocksucursal - " . $totalcantidadpresentacion . "
-                    WHERE idarticulo ='$idarticulo'  and idsucursal='" . $_SESSION["idsucursal"] . "' ";
+                    WHERE idarticulo ='$idarticulo'  and idsucursal='$idsucursal_actual' ";
                     ejecutarConsulta($sqlArticuloStock);
 
                     $kardex_stock_final = $stocksucursal_anterior - $totalcantidadpresentacion;
@@ -85,7 +92,7 @@ class Salidas_inventario
                 } else {
                     $sqlArticuloStock = "UPDATE articuloxsucursal SET 
                     stocksucursal = stocksucursal + " . $totalcantidadpresentacion . "
-                    WHERE idarticulo ='$idarticulo'  and idsucursal='" . $_SESSION["idsucursal"] . "' ";
+                    WHERE idarticulo ='$idarticulo'  and idsucursal='$idsucursal_actual' ";
                     ejecutarConsulta($sqlArticuloStock);
 
                     $kardex_stock_final = $stocksucursal_anterior + $totalcantidadpresentacion;
@@ -212,16 +219,17 @@ class Salidas_inventario
         $Detalle = ejecutarConsulta($sqlDetalleingreso);
 
         while ($reg = $Detalle->fetch_object()) {
-            $idsucursal_actual = $_SESSION["idsucursal"];
+            $idsucursal_actual = (isset($reg->idsucursal) && !empty($reg->idsucursal)) ? $reg->idsucursal : $_SESSION["idsucursal"];
             $idarticulo = $reg->idarticulo;
             $totalcantidadpresentacion = $reg->totalcantidadpresentacion;
+            $tipo_op_detalle = (isset($reg->tipo_operacion) && !empty($reg->tipo_operacion)) ? $reg->tipo_operacion : $tipo_operacion;
 
             $sqlArticulo1 = "SELECT precio_compra, stocksucursal FROM articuloxsucursal WHERE idarticulo='$idarticulo' AND idsucursal='$idsucursal_actual'";
             $Articulo1 = ejecutarConsultaSimpleFila($sqlArticulo1);
             $stocksucursal_anterior = $Articulo1 ? $Articulo1["stocksucursal"] : 0;
             $precio_compra = $Articulo1 ? $Articulo1["precio_compra"] : 0;
 
-            if ($tipo_operacion == 'Salida') {
+            if ($tipo_op_detalle == 'Salida') {
                 $updateArticuloDetalle = "UPDATE articuloxsucursal SET 
                                                 stocksucursal = stocksucursal + " . $totalcantidadpresentacion . "
                                             WHERE idarticulo = " . $idarticulo . " 
@@ -293,7 +301,7 @@ class Salidas_inventario
                 v.idusuario_creacion,
                 (SELECT u1.nombre FROM usuario u1 WHERE u1.idusuario=v.idusuario_creacion limit 1) AS user_creacion,
                 v.idsucursal,
-                date(v.fecha_hora) AS fecha,
+                (v.fecha_hora) AS fecha,
                 v.observacion_credito,
                 v.condicion,
                 v.estado,
@@ -317,39 +325,24 @@ class Salidas_inventario
     public function salidaprosucursaltadetalle($idventa_salida)
     {
         $sql = "SELECT 
-                d.iddetalle_venta_salida,
-                d.idventa_salida,
-                d.idarticulo,
-                d.cantidad,
-                d.precio_venta,
-                d.precio_compra,
-                d.descuento,
-                d.descripcion_detalle,
-                d.stockinven,
-                d.subtotaldes1,
-                d.precio_ventaSistema,
-                d.precio_ventaSistema2,
-                d.subtotal1,
-                d.cantidadpresentacion,
-                d.totalcantidadpresentacion,
+                d.*,
                 IF(d.presen IS NULL OR d.presen = '', '.', d.presen) AS presen,
-                d.precio_recargo,
-                d.q_ref,
-                d.precio_recargoPV,
-                d.precio_recargoQRef,
-                d.valor_descuentoGeneralLista,
+                IF(d.tipo_operacion IS NULL OR d.tipo_operacion = '', v.tipo_operacion, d.tipo_operacion) AS tipo_operacion_detalle,
+                IFNULL(sd.nombre, sv.nombre) AS sucursal_detalle,
                 a.codigo,
                 a.nombre AS articulo
             FROM detalle_venta_salida d
             INNER JOIN venta_salida v ON v.idventa_salida=d.idventa_salida
             INNER JOIN articulo a ON a.idarticulo=d.idarticulo
+            LEFT JOIN sucursal sd ON sd.idsucursal=d.idsucursal
+            LEFT JOIN sucursal sv ON sv.idsucursal=v.idsucursal
             WHERE v.idventa_salida='$idventa_salida'";
         return ejecutarConsulta($sql);
     }
 
     public function selectSucursal()
     {
-        $sql = "SELECT * FROM sucursal WHERE condicion='1' and idsucursal<>'" . $_SESSION["idsucursal"] . "'";
+        $sql = "SELECT * FROM sucursal WHERE condicion='1'";
         return ejecutarConsulta($sql);
     }
 

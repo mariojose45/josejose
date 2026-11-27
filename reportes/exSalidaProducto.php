@@ -23,7 +23,7 @@ class PDF_SALIDA extends PDF_Invoice
         // Guardar fecha de impresión una sola vez
         if (!$this->fecha_impresion) {
             date_default_timezone_set("America/Guatemala");
-            $this->fecha_impresion = date("Y-m-d H:i:s");
+            $this->fecha_impresion = date("d-m-Y H:i:s");
         }
 
         // LOGO
@@ -39,7 +39,7 @@ class PDF_SALIDA extends PDF_Invoice
         $this->TitleBox("SALIDA NO: " . $regv->idtraladosucursal, [42, 66, 110], [255, 255, 255]);
 
         // RECUADRO FECHA
-        $this->SetXY(140, $this->GetY());
+        $this->SetXY(130, $this->GetY());
         $this->TitleBox("Fecha Emisión: " . $regv->fecha, [255, 255, 255], [0, 0, 0]);
 
         // INFORMACIÓN SUCURSAL

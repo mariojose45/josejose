@@ -424,10 +424,21 @@ GROUP by MONTH(fecha_hora)";
         return ejecutarConsulta($sql);
     }
 
-    public function rptarticulosvendidosxcliente($fecha_inicio, $fecha_fin, $idsucursal)
+    public function rptarticulosvendidosxcliente($fecha_inicio, $fecha_fin, $idsucursal, $idcliente = "")
     {
+        $filtroSucursal = "";
+        if (!empty($idsucursal) && $idsucursal != "TODOS") {
+            $filtroSucursal = " AND v.idsucursal = '$idsucursal' ";
+        }
+
+        $filtroCliente = "";
+        if (!empty($idcliente) && $idcliente != "TODOS") {
+            $filtroCliente = " AND v.idcliente = '$idcliente' ";
+        }
+
         $sql = "SELECT 
             SUM(d.cantidad) AS cant,
+            IFNULL(SUM(d.subtotal1), 0) AS total_venta,
             a.codigo,
             a.nombre AS articulo,
             c.nombre AS cate,
@@ -438,21 +449,59 @@ GROUP by MONTH(fecha_hora)";
          INNER JOIN articulo a ON a.idarticulo=d.idarticulo
          INNER JOIN categoria c ON c.idcategoria=a.idcategoria
          WHERE DATE(v.fecha_hora)>='$fecha_inicio' AND DATE(v.fecha_hora)<='$fecha_fin' 
-         and v.estado='Aceptado' and v.idsucursal='$idsucursal'
+         and v.estado='Aceptado' $filtroSucursal $filtroCliente
          GROUP BY d.idarticulo,v.idcliente";
+        return ejecutarConsulta($sql);
+    }
+
+    public function rptventasagrupadasxcliente($fecha_inicio, $fecha_fin, $idsucursal, $idcliente = "")
+    {
+        $filtroSucursal = "";
+        if (!empty($idsucursal) && $idsucursal != "TODOS") {
+            $filtroSucursal = " AND v.idsucursal = '$idsucursal' ";
+        }
+
+        $filtroCliente = "";
+        if (!empty($idcliente) && $idcliente != "TODOS") {
+            $filtroCliente = " AND v.idcliente = '$idcliente' ";
+        }
+
+        $sql = "SELECT 
+            p.nombre AS cliente,
+            COUNT(DISTINCT d.idarticulo) AS total_productos,
+            IFNULL(SUM(d.cantidad), 0) AS total_cantidad,
+            IFNULL(SUM(d.subtotal1), 0) AS total_venta
+         FROM detalle_venta d
+         INNER JOIN venta v ON v.idventa=d.idventa
+         INNER JOIN persona p ON p.idpersona=v.idcliente
+         WHERE DATE(v.fecha_hora)>='$fecha_inicio' AND DATE(v.fecha_hora)<='$fecha_fin' 
+         AND v.estado='Aceptado' $filtroSucursal $filtroCliente
+         GROUP BY v.idcliente
+         ORDER BY total_venta DESC";
         return ejecutarConsulta($sql);
     }
 
 
 
-    public function rptarticulosvendidosxproveedor($fecha_inicio, $fecha_fin, $idsucursal)
+    public function rptarticulosvendidosxproveedor($fecha_inicio, $fecha_fin, $idsucursal, $idproveedor = "")
     {
+        $filtroSucursal = "";
+        if (!empty($idsucursal) && $idsucursal != "TODOS") {
+            $filtroSucursal = " AND i.idsucursal = '$idsucursal' ";
+        }
+
+        $filtroProveedor = "";
+        if (!empty($idproveedor) && $idproveedor != "TODOS") {
+            $filtroProveedor = " AND i.idproveedor = '$idproveedor' ";
+        }
+
         $sql = "SELECT 
             SUM(d.cantidad) AS cant,
+            IFNULL(SUM(ROUND(d.cantidad * (d.precio_compra - ((d.precio_compra * d.descuento_porcentaje) / 100)), 2)), 0) AS total_compra,
             a.codigo,
             a.nombre AS articulo,
             c.nombre AS cate,
-             p.nombre AS cliente
+            p.nombre AS cliente
          FROM detalle_ingreso d
          INNER JOIN ingreso i ON i.idingreso=d.idingreso
          INNER JOIN persona p ON p.idpersona=i.idproveedor
@@ -460,8 +509,42 @@ GROUP by MONTH(fecha_hora)";
          INNER JOIN categoria c ON c.idcategoria=a.idcategoria
          WHERE DATE(i.fecha_hora)>='$fecha_inicio' 
          AND DATE(i.fecha_hora)<='$fecha_fin' 
-         and i.estado='Aceptado' AND i.idsucursal='$idsucursal'
+         AND i.estado='Aceptado' $filtroSucursal $filtroProveedor
          GROUP BY d.idarticulo,i.idproveedor";
+        return ejecutarConsulta($sql);
+    }
+
+    public function rptcomprasagrupadasxproveedor($fecha_inicio, $fecha_fin, $idsucursal, $idproveedor = "")
+    {
+        $filtroSucursal = "";
+        if (!empty($idsucursal) && $idsucursal != "TODOS") {
+            $filtroSucursal = " AND i.idsucursal = '$idsucursal' ";
+        }
+
+        $filtroProveedor = "";
+        if (!empty($idproveedor) && $idproveedor != "TODOS") {
+            $filtroProveedor = " AND i.idproveedor = '$idproveedor' ";
+        }
+
+        $sql = "SELECT 
+            p.nombre AS proveedor,
+            COUNT(DISTINCT d.idarticulo) AS total_productos,
+            IFNULL(SUM(d.cantidad), 0) AS total_cantidad,
+            IFNULL(SUM(ROUND(d.cantidad * (d.precio_compra - ((d.precio_compra * d.descuento_porcentaje) / 100)), 2)), 0) AS total_compra
+         FROM detalle_ingreso d
+         INNER JOIN ingreso i ON i.idingreso=d.idingreso
+         INNER JOIN persona p ON p.idpersona=i.idproveedor
+         WHERE DATE(i.fecha_hora)>='$fecha_inicio' 
+         AND DATE(i.fecha_hora)<='$fecha_fin' 
+         AND i.estado='Aceptado' $filtroSucursal $filtroProveedor
+         GROUP BY i.idproveedor
+         ORDER BY total_compra DESC";
+        return ejecutarConsulta($sql);
+    }
+
+    public function selectProveedor()
+    {
+        $sql = "SELECT * FROM persona WHERE tipo_persona='Proveedor' ORDER BY nombre ASC";
         return ejecutarConsulta($sql);
     }
 

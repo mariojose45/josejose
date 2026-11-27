@@ -78,22 +78,15 @@ if (!isset($_SESSION["nombre"])) {
                     </div>
                     <div class="panel-body" style="height: 400px;" id="formularioregistros">
                         <form name="formulario" id="formulario" method="POST">
-                          <div class="form-group col-lg-4 col-md-12 col-sm-12 col-xs-12">
+                          <div class="form-group col-lg-6 col-md-12 col-sm-12 col-xs-12">
                             <label>Usuario(*):</label>
                             <input type="hidden" name="idventa_salida" id="idventa_salida">
                             <select id="idusuario_salida" name="idusuario_salida" class="form-control selectpicker" data-live-search="true" required>
                             </select>
                           </div>
-                          <div class="form-group col-lg-4 col-md-12 col-sm-12 col-xs-12">
+                          <div class="form-group col-lg-6 col-md-12 col-sm-12 col-xs-12">
                             <label>Descripcion Salida producto:</label>
                             <input type="text" class="form-control" name="descripcion_salida_producto" id="descripcion_salida_producto" >
-                          </div>
-                          <div class="form-group col-lg-4 col-md-12 col-sm-12 col-xs-12">
-                            <label>Tipo Operación(*):</label>
-                            <select id="tipo_operacion" name="tipo_operacion" class="form-control selectpicker" required>
-                                <option value="Salida">Salida</option>
-                                <option value="Entrada">Entrada</option>
-                            </select>
                           </div>
 
                           <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
@@ -121,6 +114,8 @@ if (!isset($_SESSION["nombre"])) {
                                     <th>Artículo</th>
                                     <th>Cantidad</th>
                                     <th>Presentacion</th>
+                                    <th>Tipo Operación</th>
+                                    <th>Sucursal</th>
                                     <th>Descripcion</th>
                                 </thead>
                                 <tfoot>
@@ -128,6 +123,9 @@ if (!isset($_SESSION["nombre"])) {
                                     <th></th>
                                     <th></th>
                                     <th></th> 
+                                    <th></th>
+                                    <th></th>
+                                    <th></th>
                                     <th></th>
                                 </tfoot>
                                 <tbody>
@@ -154,6 +152,11 @@ if (!isset($_SESSION["nombre"])) {
           <h4 class="modal-title">Seleccione un Artículo</h4>
         </div>
         <div class="modal-body">
+          <div class="form-group col-lg-12 col-md-12 col-sm-12 col-xs-12">
+            <label>Sucursal de Inventario:</label>
+            <select id="idsucursal_modal" name="idsucursal_modal" class="form-control selectpicker" data-live-search="true" onchange="listarArticulos()">
+            </select>
+          </div>
           <div class="col-lg-12 col-sm-12 col-md-12 col-xs-12 table-responsive">
           <table id="tblarticulos" class="table table-striped table-bordered table-condensed table-hover">
             <thead>

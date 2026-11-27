@@ -93,10 +93,11 @@ switch ($_GET["op"]) {
                 "5" => $reg->fecha,
                 "6" => $reg->total_venta,
                 "7" => $reg->total_abono,
-                "8" => $reg->saldo_venta,
-                "9" => $reg->numero_pagos,
-                "10" => $reg->numerodeabonos,
-                "11" => ($reg->estadopago == 'Pago Aplicado') ? '<span class="label bg-green">Pago Aplicado</span>' :
+                "8" => $reg->notasCredito,
+                "9" => $reg->saldo_venta,
+                "10" => $reg->numero_pagos,
+                "11" => $reg->numerodeabonos,
+                "12" => ($reg->estadopago == 'Pago Aplicado') ? '<span class="label bg-green">Pago Aplicado</span>' :
                     '<span class="label bg-red">Pendiente Pago</span>'
             );
         }
