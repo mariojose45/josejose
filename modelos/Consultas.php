@@ -424,7 +424,7 @@ GROUP by MONTH(fecha_hora)";
         return ejecutarConsulta($sql);
     }
 
-    public function rptarticulosvendidosxcliente($fecha_inicio, $fecha_fin, $idsucursal, $idcliente = "")
+    public function rptarticulosvendidosxcliente($fecha_inicio, $fecha_fin, $idsucursal, $idcliente = "", $idruta = "", $idsector = "")
     {
         $filtroSucursal = "";
         if (!empty($idsucursal) && $idsucursal != "TODOS") {
@@ -434,6 +434,16 @@ GROUP by MONTH(fecha_hora)";
         $filtroCliente = "";
         if (!empty($idcliente) && $idcliente != "TODOS") {
             $filtroCliente = " AND v.idcliente = '$idcliente' ";
+        }
+
+        $filtroRuta = "";
+        if (!empty($idruta) && $idruta != "TODOS") {
+            $filtroRuta = " AND p.idruta = '$idruta' ";
+        }
+
+        $filtroSector = "";
+        if (!empty($idsector) && $idsector != "TODOS") {
+            $filtroSector = " AND p.idsector = '$idsector' ";
         }
 
         $sql = "SELECT 
@@ -449,12 +459,12 @@ GROUP by MONTH(fecha_hora)";
          INNER JOIN articulo a ON a.idarticulo=d.idarticulo
          INNER JOIN categoria c ON c.idcategoria=a.idcategoria
          WHERE DATE(v.fecha_hora)>='$fecha_inicio' AND DATE(v.fecha_hora)<='$fecha_fin' 
-         and v.estado='Aceptado' $filtroSucursal $filtroCliente
+         and v.estado='Aceptado' $filtroSucursal $filtroCliente $filtroRuta $filtroSector
          GROUP BY d.idarticulo,v.idcliente";
         return ejecutarConsulta($sql);
     }
 
-    public function rptventasagrupadasxcliente($fecha_inicio, $fecha_fin, $idsucursal, $idcliente = "")
+    public function rptventasagrupadasxcliente($fecha_inicio, $fecha_fin, $idsucursal, $idcliente = "", $idruta = "", $idsector = "")
     {
         $filtroSucursal = "";
         if (!empty($idsucursal) && $idsucursal != "TODOS") {
@@ -466,6 +476,16 @@ GROUP by MONTH(fecha_hora)";
             $filtroCliente = " AND v.idcliente = '$idcliente' ";
         }
 
+        $filtroRuta = "";
+        if (!empty($idruta) && $idruta != "TODOS") {
+            $filtroRuta = " AND p.idruta = '$idruta' ";
+        }
+
+        $filtroSector = "";
+        if (!empty($idsector) && $idsector != "TODOS") {
+            $filtroSector = " AND p.idsector = '$idsector' ";
+        }
+
         $sql = "SELECT 
             p.nombre AS cliente,
             COUNT(DISTINCT d.idarticulo) AS total_productos,
@@ -475,7 +495,7 @@ GROUP by MONTH(fecha_hora)";
          INNER JOIN venta v ON v.idventa=d.idventa
          INNER JOIN persona p ON p.idpersona=v.idcliente
          WHERE DATE(v.fecha_hora)>='$fecha_inicio' AND DATE(v.fecha_hora)<='$fecha_fin' 
-         AND v.estado='Aceptado' $filtroSucursal $filtroCliente
+         AND v.estado='Aceptado' $filtroSucursal $filtroCliente $filtroRuta $filtroSector
          GROUP BY v.idcliente
          ORDER BY total_venta DESC";
         return ejecutarConsulta($sql);

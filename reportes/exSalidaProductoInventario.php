@@ -70,7 +70,7 @@ function imprimirCabecera($pdf, $reg)
     $pdf->Ln(3);
     $pdf->SetFont('Arial', '', 10);
     $pdf->Cell(190, 5, utf8_decode("Usuario Asignado: " . $reg->usuario), 0, 1);
-    $pdf->Cell(190, 5, utf8_decode("Descripción: " . $reg->observacion_credito), 0, 1);
+    $pdf->MultiCell(190, 5, utf8_decode("Descripción: " . $reg->observacion_credito), 0, "L");
 
     $pdf->Ln(3);
     $pdf->SetFont('Arial', 'B', 10);
@@ -98,25 +98,91 @@ $y = $pdf->GetY();
 $rsptad = $salida->salidaprosucursaltadetalle($id);
 $totalCant = 0;
 
-while ($d = $rsptad->fetch_object()) {
+function calcularLineas($pdf, $ancho, $texto)
+{
+    $anchoUtil = $ancho - 2;
+    $texto = str_replace("\r", "", (string)$texto);
+    $parrafos = explode("\n", $texto);
+    $totalLineas = 0;
 
-    // Validar espacio restante antes de agregar otra línea
-    if ($pdf->GetY() > 240) {
-        $pdf->AddPage();
-        $y = 10;
-        imprimirCabecera($pdf, $reg);
+    foreach ($parrafos as $parrafo) {
+        if ($parrafo === '') {
+            $totalLineas++;
+            continue;
+        }
+        $palabras = explode(' ', $parrafo);
+        $lineaActual = '';
+        $lineasParrafo = 1;
+
+        foreach ($palabras as $palabra) {
+            $prueba = ($lineaActual === '') ? $palabra : $lineaActual . ' ' . $palabra;
+            if ($pdf->GetStringWidth($prueba) <= $anchoUtil) {
+                $lineaActual = $prueba;
+            } else {
+                if ($lineaActual !== '') {
+                    $lineasParrafo++;
+                    $lineaActual = '';
+                }
+                if ($pdf->GetStringWidth($palabra) > $anchoUtil) {
+                    $len = strlen($palabra);
+                    for ($i = 0; $i < $len; $i++) {
+                        $char = $palabra[$i];
+                        if ($pdf->GetStringWidth($lineaActual . $char) <= $anchoUtil) {
+                            $lineaActual .= $char;
+                        } else {
+                            $lineasParrafo++;
+                            $lineaActual = $char;
+                        }
+                    }
+                } else {
+                    $lineaActual = $palabra;
+                }
+            }
+        }
+        $totalLineas += $lineasParrafo;
     }
+
+    return max(1, $totalLineas);
+}
+
+while ($d = $rsptad->fetch_object()) {
 
     $pdf->SetFont('Arial', '', 8);
 
     $tipo_op = !empty($d->tipo_operacion_detalle) ? $d->tipo_operacion_detalle : "Salida";
     $sucursal_det = !empty($d->sucursal_detalle) ? $d->sucursal_detalle : $reg->sucursal_nombre;
+    $descripcion = utf8_decode($d->articulo . " " . $d->presen . " " . $d->descripcion_detalle);
 
-    $pdf->Cell(20, 6, number_format($d->cantidad, 2), 1, 0, 'C');
-    $pdf->Cell(25, 6, $d->codigo, 1, 0, 'C');
-    $pdf->Cell(85, 6, utf8_decode($d->articulo . " " . $d->presen . " " . $d->descripcion_detalle), 1, 0, 'L');
-    $pdf->Cell(25, 6, utf8_decode($tipo_op), 1, 0, 'C');
-    $pdf->Cell(35, 6, utf8_decode($sucursal_det), 1, 1, 'C');
+    $altoLinea = 5;
+    $altoEstimado = max(6, calcularLineas($pdf, 85, $descripcion) * $altoLinea);
+
+    // Validar espacio restante antes de agregar otra línea
+    if ($pdf->GetY() + $altoEstimado > 240) {
+        $pdf->AddPage();
+        $y = 10;
+        imprimirCabecera($pdf, $reg);
+        $pdf->SetFont('Arial', '', 8);
+    }
+
+    $xInicio = $pdf->GetX();
+    $yInicio = $pdf->GetY();
+
+    // Imprimir descripción con salto de línea automático
+    $pdf->SetXY($xInicio + 45, $yInicio);
+    $pdf->MultiCell(85, $altoLinea, $descripcion, 0, 'L');
+    $yFin = $pdf->GetY();
+    $altoFila = max(6, $yFin - $yInicio);
+
+    // Dibujar celdas con la misma altura de fila
+    $pdf->SetXY($xInicio, $yInicio);
+    $pdf->Cell(20, $altoFila, number_format($d->cantidad, 2), 1, 0, 'C');
+    $pdf->Cell(25, $altoFila, $d->codigo, 1, 0, 'C');
+    $pdf->Rect($xInicio + 45, $yInicio, 85, $altoFila);
+    $pdf->SetXY($xInicio + 130, $yInicio);
+    $pdf->Cell(25, $altoFila, utf8_decode($tipo_op), 1, 0, 'C');
+    $pdf->Cell(35, $altoFila, utf8_decode($sucursal_det), 1, 0, 'C');
+
+    $pdf->SetXY($xInicio, $yInicio + $altoFila);
 
     $totalCant += $d->cantidad;
 }

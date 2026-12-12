@@ -54,7 +54,26 @@ if (!isset($_SESSION["nombre"])) {
                     <label>Empresa(*):</label>
                     <select id="idsucursal" name="idsucursal" class="form-control selectpicker" data-live-search="true" required>
                     </select>
-                    <button class="btn btn-success btn-block" onclick="listar()" style="margin-top: 5px;">Mostrar x sucursal</button>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="form-group col-lg-4 col-md-4 col-sm-6 col-xs-12">
+                    <label for="idruta">Ruta de Visita:</label>
+                    <div class="input-group">
+                      <span class="input-group-addon"><i class="fa fa-sitemap"></i></span>
+                      <select id="idruta" name="idruta" class="form-control selectpicker" data-live-search="true"></select>
+                    </div>
+                  </div>
+                  <div class="form-group col-lg-4 col-md-4 col-sm-6 col-xs-12">
+                    <label for="idsector">Sector:</label>
+                    <div class="input-group">
+                      <span class="input-group-addon"><i class="fa fa-sitemap"></i></span>
+                      <select id="idsector" name="idsector" class="form-control selectpicker" data-live-search="true"></select>
+                    </div>
+                  </div>
+                  <div class="form-group col-lg-4 col-md-4 col-sm-12 col-xs-12">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-success btn-block" onclick="listar()">Mostrar x sucursal</button>
                   </div>
                 </div>
 
@@ -155,7 +174,7 @@ if (!isset($_SESSION["nombre"])) {
 
   require 'footer.php';
   ?>
-  <script type="text/javascript" src="scripts/rptarticulos_vendidosxcliente.js"></script>
+  <script type="text/javascript" src="scripts/rptarticulos_vendidosxcliente.js?v=2"></script>
 <?php
 }
 ob_end_flush();

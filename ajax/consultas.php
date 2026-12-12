@@ -639,20 +639,21 @@ switch ($_GET["op"]) {
         $fecha_fin = $_REQUEST["fecha_fin"];
         $idsucursal = isset($_REQUEST["idsucursal"]) ? $_REQUEST["idsucursal"] : "TODOS";
         $idcliente = isset($_REQUEST["idcliente"]) ? $_REQUEST["idcliente"] : "";
+        $idruta = isset($_REQUEST["idruta"]) ? $_REQUEST["idruta"] : "";
+        $idsector = isset($_REQUEST["idsector"]) ? $_REQUEST["idsector"] : "";
 
-
-        $rspta = $consulta->rptarticulosvendidosxcliente($fecha_inicio, $fecha_fin, $idsucursal, $idcliente);
+        $rspta = $consulta->rptarticulosvendidosxcliente($fecha_inicio, $fecha_fin, $idsucursal, $idcliente, $idruta, $idsector);
         //Vamos a declarar un array
         $data = array();
 
         while ($reg = $rspta->fetch_object()) {
             $data[] = array(
                 "0" => $reg->cate,
-                "1" => utf8_encode($reg->codigo),
-                "2" => utf8_encode($reg->articulo),
+                "1" => $reg->codigo,
+                "2" => $reg->articulo,
                 "3" => $reg->cant,
                 "4" => number_format($reg->total_venta, 2, '.', ''),
-                "5" => utf8_encode($reg->cliente)
+                "5" => $reg->cliente
             );
         }
         $results = array(
@@ -661,7 +662,7 @@ switch ($_GET["op"]) {
             "iTotalDisplayRecords" => count($data), //enviamos el total registros a visualizar
             "aaData" => $data
         );
-        echo json_encode($results);
+        echo json_encode($results, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 
         break;
 
@@ -670,13 +671,15 @@ switch ($_GET["op"]) {
         $fecha_fin = $_REQUEST["fecha_fin"];
         $idsucursal = isset($_REQUEST["idsucursal"]) ? $_REQUEST["idsucursal"] : "TODOS";
         $idcliente = isset($_REQUEST["idcliente"]) ? $_REQUEST["idcliente"] : "";
+        $idruta = isset($_REQUEST["idruta"]) ? $_REQUEST["idruta"] : "";
+        $idsector = isset($_REQUEST["idsector"]) ? $_REQUEST["idsector"] : "";
 
-        $rspta = $consulta->rptventasagrupadasxcliente($fecha_inicio, $fecha_fin, $idsucursal, $idcliente);
+        $rspta = $consulta->rptventasagrupadasxcliente($fecha_inicio, $fecha_fin, $idsucursal, $idcliente, $idruta, $idsector);
         $data = array();
 
         while ($reg = $rspta->fetch_object()) {
             $data[] = array(
-                "0" => utf8_encode($reg->cliente),
+                "0" => $reg->cliente,
                 "1" => $reg->total_productos,
                 "2" => number_format($reg->total_cantidad, 2, '.', ''),
                 "3" => number_format($reg->total_venta, 2, '.', '')
@@ -688,7 +691,7 @@ switch ($_GET["op"]) {
             "iTotalDisplayRecords" => count($data),
             "aaData" => $data
         );
-        echo json_encode($results);
+        echo json_encode($results, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
         break;
 
 

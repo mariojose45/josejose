@@ -15,6 +15,20 @@ function init() {
         $("#idsucursal").html('<option value="TODOS">-- TODAS LAS SUCURSALES --</option>' + r);
         $('#idsucursal').selectpicker('refresh');
     });
+
+    $.post("../ajax/persona.php?op=selectRuta", function (r) {
+        $("#idruta").html(r);
+        $("#idruta option[value='']").val("TODOS").text("-- NO APLICA --");
+        $("#idruta").val("TODOS");
+        $('#idruta').selectpicker('refresh');
+    });
+
+    $.post("../ajax/persona.php?op=selectSector", function (r) {
+        $("#idsector").html(r);
+        $("#idsector option[value='']").val("TODOS").text("-- NO APLICA --");
+        $("#idsector").val("TODOS");
+        $('#idsector').selectpicker('refresh');
+    });
 }
 
 //Función Listar
@@ -23,6 +37,8 @@ function listar() {
     var fecha_fin = $("#fecha_fin").val();
     var idsucursal = $("#idsucursal").val();
     var idcliente = $("#idcliente").val();
+    var idruta = $("#idruta").val();
+    var idsector = $("#idsector").val();
 
     tabla = $('#tbllistado').dataTable(
         {
@@ -38,7 +54,7 @@ function listar() {
             "ajax":
             {
                 url: '../ajax/consultas.php?op=rptarticulosvendidosxcliente',
-                data: { fecha_inicio: fecha_inicio, fecha_fin: fecha_fin, idsucursal: idsucursal, idcliente: idcliente },
+                data: { fecha_inicio: fecha_inicio, fecha_fin: fecha_fin, idsucursal: idsucursal, idcliente: idcliente, idruta: idruta, idsector: idsector },
                 type: "get",
                 dataType: "json",
                 error: function (e) {
@@ -88,10 +104,10 @@ function listar() {
             "order": [[4, "desc"]]//Ordenar por Total Venta descendente
         }).DataTable();
 
-    listarAgrupado(fecha_inicio, fecha_fin, idsucursal, idcliente);
+    listarAgrupado(fecha_inicio, fecha_fin, idsucursal, idcliente, idruta, idsector);
 }
 
-function listarAgrupado(fecha_inicio, fecha_fin, idsucursal, idcliente) {
+function listarAgrupado(fecha_inicio, fecha_fin, idsucursal, idcliente, idruta, idsector) {
     tablaAgrupada = $('#tbllistado_agrupado').dataTable(
         {
             "aProcessing": true,
@@ -106,7 +122,7 @@ function listarAgrupado(fecha_inicio, fecha_fin, idsucursal, idcliente) {
             "ajax":
             {
                 url: '../ajax/consultas.php?op=rptventasagrupadasxcliente',
-                data: { fecha_inicio: fecha_inicio, fecha_fin: fecha_fin, idsucursal: idsucursal, idcliente: idcliente },
+                data: { fecha_inicio: fecha_inicio, fecha_fin: fecha_fin, idsucursal: idsucursal, idcliente: idcliente, idruta: idruta, idsector: idsector },
                 type: "get",
                 dataType: "json",
                 error: function (e) {
